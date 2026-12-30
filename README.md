@@ -14,6 +14,12 @@ The [official Wolfram Rule 30 Prizes](https://rule30prize.org/) offer three sepa
 
 The [official Rule30PrizeKit, pinned at 7d3db02c](https://github.com/WolframInstitute/Rule30PrizeKit/tree/7d3db02c24801be01b618a0d6514f565cda2dee4) defines the actual Lean constants, established reductions, and checker. Use Lean 4.35.0 and the pinned compatible Mathlib. Check current official definitions and prize eligibility before submission; P3 currently has a reference model and multiple non-equivalent formulations, and the kit's checker does not yet take it as a full prize claim.
 
+## Lean results and reproduction
+
+[Read the proof guide and remaining gaps](research/frontier.md). The main finite target is the exact minimum **T + P = 524269** over fits to the first 524288 centre bits. Other modules give an unconditional cofinal horizontal vocabulary bound of **71/60**, two exact balance criteria, and an aligned test sufficient for both P1 and P2. All three prizes remain open.
+
+Run `bash scripts/verify.sh structural` for the general arguments, or `bash scripts/verify.sh` to include the 524288-bit certificate and machine-time bounds. Both use the pinned official definitions and audit the axioms.
+
 ## First research question
 
 Let c(t) be the center bit at time t. For a proposed positive period p and a finite interval [T,T+L), define the mismatch count
@@ -22,7 +28,7 @@ Let c(t) be the center bit at time t. For a proposed positive period p and a fin
 
 P1 requires a mismatch at arbitrarily late times for every p>0. We investigate a stronger dyadic-block property: for each fixed p, sufficiently late dyadic time blocks always have a mismatch. It is not asserted to be true, and proving it would require a structural argument, not just a longer trace. P2 separately targets signed prefix discrepancy `2 * blackCount(n) - n = o(n)`. Track finite counterexamples, explicit boundary witnesses, and genuine reusable invariants.
 
-The immediate experiments will use two independent implementations of the actual single-seed automaton. A finite test can exclude specific eventual periods or expose failure of a proposed uniform intermediate estimate; it cannot solve the infinite conjectures.
+The experiments use two independent implementations of the actual single-seed automaton. A finite test can exclude specific transient and period pairs or expose failure of a proposed uniform intermediate estimate; it cannot solve the infinite conjectures.
 
 ## Scope and verification
 

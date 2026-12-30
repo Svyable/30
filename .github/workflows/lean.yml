@@ -2,6 +2,9 @@ name: Rule 30
 on:
   push:
   workflow_dispatch:
+concurrency:
+  group: rule30-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

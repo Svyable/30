@@ -32,7 +32,13 @@ done
 root=Thirty.Structural
 if [[ "$mode" == full ]]; then
   python3 scripts/checkpoints.py
-  for part in Checkpoints Stitch Optimal Residue; do
+  build_module Thirty/Checkpoints
+  # Parallelize independent predictions only. Each group has its own kernel process.
+  export out
+  seq 0 7 | xargs -P 2 -n 1 bash -c '
+    echo "Checking Part$0"
+    lean -j1 -DwarningAsError=true -o "$out/Thirty/Part$0.olean" "Thirty/Part$0.lean"'
+  for part in Stitch Optimal Residue; do
     build_module "Thirty/$part"
   done
   build_module Thirty

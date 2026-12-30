@@ -27,4 +27,10 @@ At black start times T≤2048, all 1,002 cases have a forced black bit beyond de
 - Reproduce: `python experiments/period_two_width.py --tmax 2048 --slack 32`.
 - [Finite receipt](../receipts/period-two-width-2048.json).
 
-The mechanism and credited prior results come from the official PrizeKit; no historical novelty claim. Lean formalization and the key universal overshoot bound remain open.
+The mechanism and credited prior results come from the official PrizeKit; no historical novelty claim. The universal overshoot bound remains open.
+
+## Follow-up
+
+The [4096-step run](../receipts/period-two-width-4096.json) has 2029 black starts. The first overshoot larger than nine is ten at T = 2171. At T = 4019 the gap reaches eleven. This refutes a proposed constant of nine, while leaving the unrestricted question open.
+
+[Width.lean](../Thirty/Width.lean) proves the conditional implication, a finite discrepancy deadline, and a version for every period. For the period-two test only cofinally many successful black starts are needed. See the [frontier note](frontier.md).

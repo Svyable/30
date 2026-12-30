@@ -2,3 +2,4 @@
 __pycache__/
 Thirty/Checkpoints.lean
 Thirty/Stitch.lean
+Thirty/Part*.lean

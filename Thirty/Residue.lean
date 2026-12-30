@@ -7,6 +7,7 @@ binary-input model. A missing witness is not an upper time bound. -/
 
 @[expose] public section
 namespace Thirty.Rays
+set_option exponentiation.threshold 65536
 open Checkpoints Ruliology.CellularAutomata Rule30Problem3 Rule30Prize
 
 theorem mask14 : (flags traceBits 16384 30) % (2^16384) = 2^16384-1 := by
@@ -21,7 +22,6 @@ theorem fifteen {M : Machine} {T : Nat → Nat} (ok : Computes M center T)
   let j := 16384-1-n%16384
   have hj : j < 16384 := by dsimp [j]; omega
   have hb := congrArg (fun r : Nat => r.testBit j) mask14
-  dsimp only at hb
   rw [Nat.testBit_mod_two_pow, Nat.testBit_two_pow_sub_one, decide_eq_true hj,
       Bool.true_and] at hb
   exact hb
@@ -34,7 +34,6 @@ theorem sixteen {M : Machine} {T : Nat → Nat} (ok : Computes M center T)
   have hj : j < 32768 := by dsimp [j]; omega
   have ne : 1178 ≠ j := by dsimp [j]; omega
   have hb := congrArg (fun r : Nat => r.testBit j) mask15
-  dsimp only at hb
   rw [Nat.testBit_mod_two_pow, Nat.testBit_two_pow_sub_one, decide_eq_true hj,
       Bool.true_and, Nat.testBit_or, Nat.testBit_two_pow, decide_eq_false ne,
       Bool.or_false] at hb
