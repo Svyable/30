@@ -1,0 +1,4 @@
+.lake/
+__pycache__/
+Thirty/Checkpoints.lean
+Thirty/Stitch.lean

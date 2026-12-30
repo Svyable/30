@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# From a clean checkout with Lean 4.35.0, Git and Python 3 available.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mode=${1:-full}
+case "$mode" in full|structural) ;; *) echo "usage: bash scripts/verify.sh [full|structural]" >&2; exit 2 ;; esac
+pin=7d3db02c24801be01b618a0d6514f565cda2dee4
+kit=${RULE30_KIT:-"$PWD/.lake/Rule30PrizeKit"}
+if [[ ! -e "$kit" ]]; then
+  git clone --quiet https://github.com/WolframInstitute/Rule30PrizeKit.git "$kit"
+  git -C "$kit" checkout -q --detach "$pin"
+fi
+test "$(git -C "$kit" rev-parse HEAD)" = "$pin"
+test -z "$(git -C "$kit" status --porcelain --untracked-files=normal -- lean)"
+lean --version | grep -F 'version 4.35.0,'
+(
+  cd "$kit/lean"
+  for dep in Rule30SourceEnergy Rule30QuantitativeMaskedJen Rule30VariableBands Rule30Problem3; do
+    lake build "Ruliology.CellularAutomata.$dep"
+  done
+)
+out="$PWD/.lake/build/lib/lean"
+mkdir -p "$out/Thirty"
+export LEAN_PATH="$kit/lean/.lake/build/lib/lean:$out"
+build_module() {
+  echo "Checking $1"
+  lean -j1 -DwarningAsError=true -o "$out/$1.olean" "$1.lean"
+}
+for part in Scan Cone Suffix Balance Kicks Propagation Rays Width Structural; do
+  build_module "Thirty/$part"
+done
+root=Thirty.Structural
+if [[ "$mode" == full ]]; then
+  python3 scripts/checkpoints.py
+  for part in Checkpoints Stitch Optimal Residue; do
+    build_module "Thirty/$part"
+  done
+  build_module Thirty
+  root=Thirty
+fi
+python3 scripts/axioms.py "$root"
+leanchecker --fresh -v "$root"
+echo "Fresh kernel replay passed for $root"
