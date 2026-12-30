@@ -16,9 +16,9 @@ The [official Rule30PrizeKit, pinned at 7d3db02c](https://github.com/WolframInst
 
 ## Lean results and reproduction
 
-[Read the proof guide and remaining gaps](research/frontier.md). The main finite target is the exact minimum **T + P = 524269** over fits to the first 524288 centre bits. Other modules give an unconditional cofinal horizontal vocabulary bound of **71/60**, two exact balance criteria, and an aligned test sufficient for both P1 and P2. All three prizes remain open.
+[Read the proof guide and remaining gaps](research/frontier.md). The main finite target is the exact minimum **T + P = 589805** over fits to the first 589824 centre bits. Other modules give an unconditional cofinal horizontal vocabulary bound of **71/60**, two exact balance criteria, and an aligned test sufficient for both P1 and P2. All three prizes remain open.
 
-Run `bash scripts/verify.sh structural` for the general arguments, or `bash scripts/verify.sh` to include the 524288-bit certificate and machine-time bounds. Both use the pinned official definitions and audit the axioms.
+Run `bash scripts/verify.sh structural` for the general arguments, or `bash scripts/verify.sh` to include the 589824-bit certificate and machine-time bounds. Both use the pinned official definitions and audit the axioms.
 
 ## First research question
 

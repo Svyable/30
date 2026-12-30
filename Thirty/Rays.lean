@@ -80,35 +80,51 @@ theorem flagged {s d j b : Nat} (h : (flags s d b).testBit j = true) :
       rw [e] at h
       simp at h
 
-theorem steps {s N a x} (h : Prefix s N N a x)
-    {M : Machine} {T : Nat → Nat} (ok : Computes M center T)
-    {n k b : Nat} (hn : 2^(k-1) ≤ n)
+/-- A finite data property. The two witnesses must contain at least k digits. -/
+def Flip (N k r : Nat) : Prop :=
+  ∃ m u : Nat, 2^(k-1) ≤ m ∧ m < N ∧ 2^(k-1) ≤ u ∧ u < N ∧
+    m % 2^k = r ∧ u % 2^k = r ∧ center m ≠ center u
+
+theorem pair_of_flag {s N a x} (h : Prefix s N N a x)
+    {r k b : Nat} (rem : r < 2^k)
     (enough : (b+2)*2^k ≤ N) (whole : 2^k ∣ N)
-    (detected : (flags s (2^k) b).testBit (2^k-1-n%2^k) = true) :
-    k+1 ≤ T n := by
+    (detected : (flags s (2^k) b).testBit (2^k-1-r) = true) :
+    Flip N k r := by
   obtain ⟨i,hi,bad⟩ := flagged detected
   have pd := Nat.two_pow_pos k
-  have rem := Nat.mod_lt n pd
   have le := Nat.pow_le_pow_right (show 0 < 2 by decide) (show k-1 ≤ k by omega)
   have im := Nat.mul_le_mul_right (2^k) hi
   rw [Nat.add_mul, Nat.two_mul] at enough
-  by_cases fast : T n ≤ k
-  · exfalso
-    apply bad
-    have eq (u : Nat) (hu : u ≤ i) :
-        s.testBit (u*2^k+(2^k-1-n%2^k)) = center n := by
-      have lu := Nat.mul_le_mul_right (2^k) hu
-      let m := N-2^k-u*2^k+n%2^k
-      have hm : 2^(k-1) ≤ m := by dsimp [m]; omega
-      have mod : m % 2^k = n % 2^k := by
-        have hd : 2^k ∣ N-2^k-u*2^k :=
-          Nat.dvd_sub (Nat.dvd_sub whole (Nat.dvd_refl _)) (Nat.dvd_mul_left _ _)
-        dsimp [m]
-        rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hd, Nat.zero_add, Nat.mod_mod, Nat.mod_mod]
-      rw [show u*2^k+(2^k-1-n%2^k) = N-1-m by dsimp [m]; omega,
+  have bit (u : Nat) (hu : u ≤ i) : ∃ m, 2^(k-1) ≤ m ∧ m < N ∧ m % 2^k = r ∧
+      s.testBit (u*2^k+(2^k-1-r)) = center m := by
+    have lu := Nat.mul_le_mul_right (2^k) hu
+    let m := N-2^k-u*2^k+r
+    have hd : 2^k ∣ N-2^k-u*2^k :=
+      Nat.dvd_sub (Nat.dvd_sub whole (Nat.dvd_refl _)) (Nat.dvd_mul_left _ _)
+    refine ⟨m,by dsimp [m]; omega,by dsimp [m]; omega,?_,?_⟩
+    · dsimp [m]
+      rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hd, Nat.zero_add, Nat.mod_mod, Nat.mod_eq_of_lt rem]
+    · rw [show u*2^k+(2^k-1-r) = N-1-m by dsimp [m]; omega,
           h.2 m (by dsimp [m]; omega)]
-      exact same_answer ok hm hn mod fast
-    simpa using (eq 0 (by omega)).trans (eq i (by omega)).symm
+  obtain ⟨m,hm,hm',pm,bm⟩ := bit 0 (by omega)
+  obtain ⟨u,hu,hu',pu,bu⟩ := bit i (by omega)
+  refine ⟨m,u,hm,hm',hu,hu',pm,pu,?_⟩
+  simp only [Nat.zero_mul, Nat.zero_add] at bm
+  rwa [bm,bu] at bad
+
+/-- A family of opposite answers at depth k also rules out halting on
+any shorter input before reaching the first blank. -/
+theorem steps {N k d : Nat} (flips : ∀ r < 2^k, Flip N k r)
+    {M : Machine} {T : Nat → Nat} (ok : Computes M center T)
+    {n : Nat} (hd : d ≤ k) (hn : 2^(d-1) ≤ n) : d+1 ≤ T n := by
+  obtain ⟨u,v,hu,_,hv,_,pu,pv,ne⟩ := flips (n % 2^k) (Nat.mod_lt _ (Nat.two_pow_pos _))
+  have low (m : Nat) (eq : m % 2^k = n % 2^k) : m % 2^d = n % 2^d := by
+    have h := Nat.pow_dvd_pow 2 hd
+    rw [← Nat.mod_mod_of_dvd m h, eq, Nat.mod_mod_of_dvd _ h]
+  have le := Nat.pow_le_pow_right (show 0 < 2 by decide) (show d-1 ≤ k-1 by omega)
+  by_cases fast : T n ≤ d
+  · exact False.elim (ne ((same_answer ok (Nat.le_trans le hu) hn (low _ pu) fast).trans
+      (same_answer ok (Nat.le_trans le hv) hn (low _ pv) fast).symm))
   · omega
 
 end Thirty.Rays

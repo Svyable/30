@@ -13,7 +13,7 @@ scan_spec extend Rays.steps""".split()
 root = sys.argv[1]
 if root == "Thirty":
     heads += """Checkpoints.swept terminal_mask prefix_lower prefix_attained
-                transient_add_period_ge Rays.fifteen Rays.sixteen""".split()
+                transient_add_period_ge dyadic_optimum Rays.exact_coverage Rays.sixteen Rays.pointwise""".split()
 elif root != "Thirty.Structural":
     raise SystemExit("Unexpected root")
 audit = f"import {root}\n" + "".join(f"#print axioms Thirty.{name}\n" for name in heads)

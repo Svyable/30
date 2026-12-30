@@ -1,17 +1,16 @@
 {
   "scope": "Finite single-seed diagnostics. No conclusion about convergence.",
-  "length": 524288,
-  "sha256_one_byte_per_bit": "4efe674a06e692d6f70d968b3b6c3229303f42fe7ee8b6204a89f38ef1dc79c0",
-  "last_twenty": "10111000011110101011",
-  "first_shorter_occurrence": 195247,
-  "black": 262513,
-  "signed_discrepancy": 738,
+  "length": 589824,
+  "sha256_one_byte_per_bit": "69d80fb93b7dfe0e583486d0be1092faed51026a46c64eed45cc3ec57482cc3e",
+  "last_twenty": "10100100001110000100",
+  "first_shorter_occurrence": 352282,
+  "black": 295261,
+  "signed_discrepancy": 698,
   "rays_missing_flip": {
     "14": [],
-    "15": [
-      31589
-    ]
+    "15": []
   },
+  "first_complete_15bit_prefix": 588646,
   "aligned": [
     {
       "k": 1,

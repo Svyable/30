@@ -6,12 +6,14 @@ These are partial results for Stephen Wolfram's three [Rule 30 prizes](https://r
 
 Write c(t) for the centre at time t. A prefix of length N fits a pair (T,P) if P is positive and c(t+P) = c(t) whenever t ≥ T and t+P < N. The bound concerns **every** such pair. It allows an arbitrary initial transient, and P need not be minimal.
 
-For N = 524288 the minimum of T+P is **524269**. The final 20 bits are `10111000011110101011`. If T+P ≤ 524268, shifting those 20 bits back by P would give an earlier occurrence. In fact the 20-bit word is unique in the prefix. The final 19 bits *do* occur starting at 195247. Taking T = 195247 and P = 329022 fits every available comparison and attains the bound. This witness makes no prediction beyond the prefix.
+For N = 589824 the minimum of T+P is **589805**. The final 20 bits are `10100100001110000100`. If T+P ≤ 589804, shifting those 20 bits back by P would give an earlier occurrence. In fact the 20-bit word is unique in the prefix. The final 19 bits *do* occur starting at 352282. Taking T = 352282 and P = 237523 fits every available comparison and attains the bound. This witness makes no prediction beyond the prefix.
+
+The same sweep also verifies the exact minimum 524269 at N = 524288, attained by T = 195247 and P = 329022.
 
 The [kit window](https://github.com/WolframInstitute/Rule30PrizeKit/blob/7d3db02c24801be01b618a0d6514f565cda2dee4/lean/Ruliology/CellularAutomata/Rule30FactorWindow.lean) gives 16359. Jacob Dyer and collaborators' [R30-20261125-8d0638](https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261125-8d0638) reports 131055 with a staged kernel computation. We follow their terminal-word approach. We cut the row down to the intersection of two cones and handle all lags simultaneously.
 
 * [Scan](../Thirty/Scan.lean) and [Cone](../Thirty/Cone.lean) keep positions −a through a, where a = min(t,N−t) at block boundaries. In the first half, a grows by one each tick and the blank exterior is known from the initial seed. In the second half, a decreases by one. The surviving cells need only the previous interior. The centre bit is read before stepping. The newest time becomes the lowest bit of the accumulated trace.
-* The [generator](../scripts/checkpoints.py) proposes rows and bit slices. Each of the 256 checks runs 2048 steps with `decide +kernel`. Each endpoint becomes the next initial row. The generator supplies no postulate. The stitched theorem is `Thirty.Checkpoints.swept`.
+* The [generator](../scripts/checkpoints.py) proposes rows and bit slices. Each of the 288 checks runs 2048 steps with `decide +kernel`. Each endpoint becomes the next initial row. The generator supplies no postulate. The stitched theorem is `Thirty.Checkpoints.swept`.
 * [Suffix](../Thirty/Suffix.lean) compares one terminal bit at a time with the word of all its predecessors, indexed by lag. OR across offsets records whether **any** discrepancy occurred. [Optimal](../Thirty/Optimal.lean) checks the resulting coverage mask and the attaining witness. The public theorem `Thirty.transient_add_period_ge` has the official centre and a hypothesis quantified over the infinite tail.
 
 A longer finite computation alone cannot prove Problem 1. The following are attempts to find a structural contradiction.
@@ -49,10 +51,11 @@ The [numerical report](../receipts/frontier.json) uses the first multiple of k i
 
 Use the kit's deterministic one-tape machine reading binary digits least significant first. [Rays](../Thirty/Rays.lean) proves the prefix locality principle directly and [Residue](../Thirty/Residue.lean) uses the same swept trace. Two inputs with at least k digits and the same k low bits have identical initial tapes wherever the head can read in k steps. If their answers differ, no input in that class with at least k digits can halt in k steps.
 
-* At k = 14 all classes show both colours. Every n ≥ 8192 requires at least 15 steps.
-* At k = 15 every class except 31589 shows both colours in the tested window. Every n ≥ 16384 with n mod 32768 ≠ 31589 requires at least 16 steps. The excluded class has no shortcut established by this test.
+At k = 15 the first prefix showing both colours in **every** eligible class has length **588646**. By 524288 observations all classes except 31589 already have both colours. In that last class the first 17 terms are black, then input 588645 is white. This proves both sufficiency and minimality of the observation count for this particular test.
 
-This extends the residue method in `Rule30Problem3Bounds` and G.P.J.W. Quint and Gemini's [window verification through k = 10](https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261031-781b70). The numbers 15 and 16 are constants. Neither implies linear time or rules out sublinear algorithms.
+For every n ≥ 1, a correct machine needs at least **min(⌊log₂ n⌋ + 2, 16)** steps. In particular every n ≥ 16384 requires at least 16 steps with no exceptions. For shorter inputs the witnesses in the 15-bit classes also agree on the required shorter prefixes.
+
+This extends the residue method in `Rule30Problem3Bounds` and G.P.J.W. Quint and Gemini's [window verification through k = 10](https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261031-781b70). The bound is capped at a constant. It leaves open the existence of a sublinear algorithm.
 
 ## Replay
 

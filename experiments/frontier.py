@@ -36,22 +36,27 @@ def report(trace, length):
     assert trace % 2**512 == scalar_trace(512)
     end = bits[-20:]
     assert bits.find(end) == length-20
-    assert bits[195247:195266] == end[1:]
+    assert bits[352282:352301] == end[1:]
+    assert bits[31589:588646:32768] == b"\1"*17 + b"\0"
     missing = {}
     for k in (14, 15):
         m = 2**k
         missing[k] = [j for j in range(m)
                       if len(set(bits[j+(m if j < m//2 else 0)::m])) == 1]
-    assert missing == {14: [], 15: [31589]}
+    assert missing == {14: [], 15: []}
+    # Start at each class's first input with 15 or more digits.
+    last_flip = max(i + 32768*bits[i::32768].index(1-bits[i])
+                    for i in range(16384, 16384+32768))
+    assert last_flip == 588645
     return dict(scope="Finite single-seed diagnostics. No conclusion about convergence.",
                 length=length, sha256_one_byte_per_bit=hashlib.sha256(bits).hexdigest(),
                 last_twenty=''.join(map(str,end)), first_shorter_occurrence=bits.find(end[1:]),
                 black=bits.count(1), signed_discrepancy=2*bits.count(1)-length,
-                rays_missing_flip=missing,
+                rays_missing_flip=missing, first_complete_15bit_prefix=last_flip+1,
                 aligned=[aligned(trace,k,n,length) for n in (32768,262144,393216)
                          for k in range(1, 9) if n >= 64*k**4])
 
 
 if __name__ == '__main__':
-    length = 1 << 19
+    length = 589824
     print(json.dumps(report(packed_trace(length), length), indent=2))

@@ -68,7 +68,7 @@ set_option maxHeartbeats 0""", file=part)
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('--n', type=int, default=524288)
+    p.add_argument('--n', type=int, default=589824)
     p.add_argument('--block', type=int, default=2048)
     args = p.parse_args()
     generate(args.n, args.block, Path('Thirty/Checkpoints.lean'))
