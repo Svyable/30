@@ -47,6 +47,8 @@ The fraction D/(2n) is thus confined asymptotically to [1/5,1/2]. The logarithmi
 
 [Phase](../Thirty/Phase.lean) connects this same hypothesis to computation time. Suppose n = 2ad for positive a and d. One successful test with m > 6d and shifts divisible by d forces both colours in **every** residue modulo d on [n/2,2n). Indeed, a monochromatic class would force a unanimous vote at a positions, at a cost of at least a m², above the 3mn ceiling. Under the joint hypothesis take k = d for each d. Arbitrarily late intervals then exhibit both colours in every class. Taking d to be any power of two removes the cap in the bit-length bound below. That conclusion is conditional and logarithmic.
 
+The [fixed-shift reduction](quartic.md) needs only one prescribed length and one prescribed selection per scale. It uses interpolation to pass from those lengths to the full balance claim.
+
 The [numerical report](../receipts/frontier.json) uses the first multiple of k in each band. All 20 tested cases pass. In the largest, n = 393216 and k = 8, the total is 102975838642 against a minimum of 102777225216. These are Python diagnostics, separate from the Lean implications.
 
 ## 3. A lower bound applying to infinitely many inputs

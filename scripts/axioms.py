@@ -10,6 +10,8 @@ Balance.problem2_iff_sparse_mismatches Balance.problem2_iff_greedy_extensions
 Balance.discrepancy_of_certificate Balance.transient_of_aligned
 Balance.problem1_of_cofinal_aligned Balance.both_of_aligned
 Balance.split_of_aligned Balance.late_splits Balance.time_of_aligned
+Quartic.quartic Quartic.certificate Quartic.move Quartic.gap Quartic.interpolate
+Quartic.balance Quartic.split Quartic.multiples Quartic.aperiodic Quartic.time Quartic.joint
 scan_spec extend Rays.steps""".split()
 root = sys.argv[1]
 if root == "Thirty":

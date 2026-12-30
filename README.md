@@ -20,6 +20,10 @@ The [official Rule30PrizeKit, pinned at 7d3db02c](https://github.com/WolframInst
 
 Run `bash scripts/verify.sh structural` for the general arguments, or `bash scripts/verify.sh` to include the 589824-bit certificate and machine-time bounds. Both use the pinned official definitions and audit the axioms.
 
+## One estimate for two prizes
+
+[The fixed-shift test](research/quartic.md) requires one integer inequality per scale. If it holds for all sufficiently large scales, Lean gives nonperiodicity and limiting frequency one-half. For nonperiodicity alone it suffices that each positive integer have arbitrarily large successful multiples. The inequality remains open beyond the finite tests.
+
 ## First research question
 
 Let c(t) be the center bit at time t. For a proposed positive period p and a finite interval [T,T+L), define the mismatch count
