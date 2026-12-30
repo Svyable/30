@@ -16,7 +16,12 @@ The [official Rule30PrizeKit, pinned at 7d3db02c](https://github.com/WolframInst
 
 ## Lean results and reproduction
 
-[Read the proof guide and remaining gaps](research/frontier.md). The main finite target is the exact minimum **T + P = 589805** over fits to the first 589824 centre bits. Other modules give an unconditional cofinal horizontal vocabulary bound of **71/60**, two exact balance criteria, and an aligned test sufficient for both P1 and P2. The same aligned test implies a logarithmic time bound. Unconditionally, every block of 262144 inputs starting at or above 131072 needs at least 4782939 total steps in the kit model. All three prizes remain open.
+[The proof guide](research/frontier.md) covers the exact finite minimum **T + P = 589805** over fits to the first 589824 centre bits and the bound of 4782939 total steps on every 262144-input block starting at or above 131072.
+
+- [Horizontal words](research/return-front.md) grow at least as 7w/6 up to an additive constant at all widths, and 17w/14 up to an additive constant at arbitrarily large widths. These bounds are unconditional.
+- [The period-two test and machine bounds](research/gates-and-time.md) give a one-sided discrepancy condition at 7/29 and an exact criterion for a fixed time budget.
+- [One estimate at factorial strides](research/factorial.md) would settle the first two prizes. The estimate remains open.
+- [Average energy](research/mean.md) separates the two questions. A zero lower limit of the normalized sum would exclude every period. A zero limit would also give balance.
 
 Run `bash scripts/verify.sh structural` for the general arguments, or `bash scripts/verify.sh` to include the 589824-bit certificate and machine-time bounds. Both use the pinned official definitions and audit the axioms.
 

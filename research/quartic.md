@@ -1,5 +1,7 @@
 # One energy estimate would settle the first two Rule 30 prizes
 
+The [factorial test](factorial.md) weakens the hypothesis for both prizes and keeps the same statistic.
+
 **Open hypothesis.** This is a sufficient condition. We have proved the implication in [Lean](../Thirty/Quartic.lean). The required estimate for unbounded k remains open.
 
 Let c(t) be 1 on a black centre and 0 on a white centre in the single-seed orbit. Put z(t) = 1 − 2c(t). For each positive integer k, fix

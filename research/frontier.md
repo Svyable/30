@@ -20,11 +20,15 @@ A longer finite computation alone cannot prove Problem 1. The following are atte
 
 ### Horizontal words
 
+The [return-front argument](return-front.md) gives the stronger asymptotic coefficients 7/6 for all widths and 17/14 at arbitrarily large widths. The earlier bound below includes a different width range.
+
 Let H(w) count distinct words at positions 0, −1, …, −w over **all** ages. For every sufficiently large m, some w in [540m,900m] satisfies **60 H(w) ≥ 71 w**. This improves the cofinal coefficient 85/72 in Katip Kurtuluş's [variable-band argument](https://github.com/WolframInstitute/Rule30PrizeKit/blob/7d3db02c24801be01b618a0d6514f565cda2dee4/lean/Ruliology/CellularAutomata/Rule30VariableBands.lean) by 1/360.
 
 [Propagation](../Thirty/Propagation.lean) uses different widths to obtain a solid black interval and to date it. If both widths are deficient, recurrent words at 540m force a late black interval. Its 60m+1 predecessor snapshots, counted at width 600m, must collide with an early catalogue. Transporting the interval back to this catalogue puts its age between 540m and 760m. At successive scales the intervals overlap enough to force that same age. Keeping it fixed up to scale ⌊3m/2⌋ contradicts the lower age bound. This gives a linear lower bound at cofinal widths. Known conditional upper bounds under periodicity still allow exponential growth.
 
 ### Period two
+
+[GateDrift](gates-and-time.md) adds a one-sided estimate at 7/29 for the black eastern samples during a hypothetical alternating tail.
 
 [Width](../Thirty/Width.lean) turns the [seed-synchronized experiment](period-two-width.md) into a theorem for any prescribed wall. At age T an out-of-cone forced black cell at depth d > T certifies a centre mismatch by offset d. To exclude period two, overshoots at arbitrarily late black starts suffice. A fixed upper bound on d−T is unnecessary. For arbitrary p, the analogous test replays the observed p-bit word at each start. The cofinal overshoot hypotheses remain open.
 
@@ -47,7 +51,9 @@ The fraction D/(2n) is thus confined asymptotically to [1/5,1/2]. The logarithmi
 
 [Phase](../Thirty/Phase.lean) connects this same hypothesis to computation time. Suppose n = 2ad for positive a and d. One successful test with m > 6d and shifts divisible by d forces both colours in **every** residue modulo d on [n/2,2n). Indeed, a monochromatic class would force a unanimous vote at a positions, at a cost of at least a m², above the 3mn ceiling. Under the joint hypothesis take k = d for each d. Arbitrarily late intervals then exhibit both colours in every class. Taking d to be any power of two removes the cap in the bit-length bound below. That conclusion is conditional and logarithmic.
 
-The [fixed-shift reduction](quartic.md) needs only one prescribed length and one prescribed selection per scale. It uses interpolation to pass from those lengths to the full balance claim.
+[Averaging over strides](mean.md) removes the need to control any prescribed stride. A zero lower limit of the normalized energy sum would settle Problem 1. A zero limit would settle Problems 1 and 2. Both hypotheses remain open.
+
+The [factorial reduction](factorial.md) now allows just one test per sufficiently large factorial and a larger energy budget. The [fixed-shift reduction](quartic.md) needs only one prescribed length and one prescribed selection per scale. It uses interpolation to pass from those lengths to the full balance claim.
 
 The [numerical report](../receipts/frontier.json) uses the first multiple of k in each band. All 20 tested cases pass. In the largest, n = 393216 and k = 8, the total is 102975838642 against a minimum of 102777225216. These are Python diagnostics, separate from the Lean implications.
 
@@ -74,6 +80,8 @@ Each residue at depth k with a witnessed disagreement forces at least k+1 steps 
 Every block of 262,144 inputs starting at B ≥ 131,072 therefore needs at least **4,782,939 total steps**, averaging more than 18.24 per input. Start with 16 steps per input. Add one for each input forced to reach step 17 in each of four consecutive quarters, step 18 in each half, and step 19 in the full block. The result remains a constant lower bound on the average.
 
 This extends the residue method in `Rule30Problem3Bounds` and G.P.J.W. Quint and Gemini's [window verification through k = 10](https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261031-781b70). The bound is capped at a constant. It leaves open the existence of a sublinear algorithm.
+
+The [exact machine construction](gates-and-time.md) also characterizes every fixed budget and relates the absence of dyadic periods to a hard input at every bit length.
 
 ## Replay
 

@@ -6,3 +6,9 @@ public import Thirty.Propagation
 public import Thirty.Rays
 public import Thirty.Phase
 public import Thirty.Quartic
+public import Thirty.ReturnFront
+public import Thirty.GateDrift
+public import Thirty.Dispatch
+public import Thirty.Coherent
+public import Thirty.Factorial
+public import Thirty.Mean

@@ -41,31 +41,15 @@ private theorem phase_energy {d r m a : Nat} {x : Nat → Nat}
     rw [Int.natCast_add, Int.natCast_one, Int.add_mul, Int.one_mul]
     exact Int.le_trans (Int.add_le_add_right (Int.le_trans prev l) _) h
 
-/-- Finite test. One successful horizon forces a split in every residue,
-including residues outside the phase sampled by the shifts. -/
-theorem split_of_aligned {d k a : Nat} {x : Nat → Nat}
-    (ha : 0 < a) (hm : 6*d < count k)
-    (c : Certificate k ((a+a)*d) x) (h : Aligned d (count k) x)
-    {r : Nat} (hr : r < d) :
+/-- A variable energy cap works whenever a single monochrome class would
+already exceed the entire budget. -/
+theorem split_of_energy {d m a : Nat} {x : Nat → Nat}
+    (small : ∀ {i}, i < m → x i < (a+a)*d)
+    (cap : rsum ((a+a)*d) (fun t => votes m x t ^ 2) < a * (m:Int)^2)
+    (h : Aligned d m x) {r : Nat} (hr : r < d) :
     ∃ u v : Nat, a*d ≤ u ∧ u < 2*((a+a)*d) ∧ a*d ≤ v ∧ v < 2*((a+a)*d) ∧
       u % d = r ∧ v % d = r ∧ center u ≠ center v := by
-  let m := count k
   let n := (a+a)*d
-  have hK : 0 < k := by
-    by_cases e : k = 0
-    · simp [e,count] at hm
-    · omega
-  have small {i} (hi : i < m) : x i < n := by
-    have first : x i < m * width k n :=
-      Nat.lt_of_lt_of_le (c.1 i hi).2 (Nat.mul_le_mul_right _ hi)
-    have hmn : m ≤ 4*k*m :=
-      by simpa only [Nat.one_mul] using Nat.mul_le_mul_right m (show 1 ≤ 4*k by omega)
-    exact Nat.lt_of_lt_of_le first (Nat.le_trans (Nat.mul_le_mul_right _ hmn)
-      (Nat.mul_div_le n (4*k*m)))
-  have cap : rsum n (fun t => votes m x t ^ 2) ≤ 3 * (m:Int) * n := by
-    rw [energy_identity n c.1]
-    have g : (m:Int) * (m-3:Int) * n ≤ 4 * total n m x := c.2
-    grind
   apply Classical.byContradiction
   intro none
   have unanimous (i : Nat) (hi : i < a) :
@@ -98,16 +82,41 @@ theorem split_of_aligned {d k a : Nat} {x : Nat → Nat}
       rw [e]
     have unit : z t ^ 2 = 1 := by unfold z; split <;> decide
     rw [same, Int.mul_pow, unit, Int.mul_one]
-  have bound : (a:Int) * (m:Int)^2 ≤ 3 * (m:Int) * n :=
-    Int.le_trans (phase_energy hr a unanimous) cap
-  have hbig : (6:Int) * d < m := by exact_mod_cast hm
-  have absurd : (m:Int) ≤ 6 * d := by
-    apply Int.le_of_mul_le_mul_left _ (show (0:Int) < a * (m:Int) from
-      Int.mul_pos (by omega) (by omega))
-    unfold n at bound
-    push_cast at bound
+  exact Int.not_le_of_gt cap (phase_energy hr a unanimous)
+
+/-- Finite test. One successful horizon forces a split in every residue,
+including residues outside the phase sampled by the shifts. -/
+theorem split_of_aligned {d k a : Nat} {x : Nat → Nat}
+    (ha : 0 < a) (hm : 6*d < count k)
+    (c : Certificate k ((a+a)*d) x) (h : Aligned d (count k) x)
+    {r : Nat} (hr : r < d) :
+    ∃ u v : Nat, a*d ≤ u ∧ u < 2*((a+a)*d) ∧ a*d ≤ v ∧ v < 2*((a+a)*d) ∧
+      u % d = r ∧ v % d = r ∧ center u ≠ center v := by
+  let m := count k
+  let n := (a+a)*d
+  have hK : 0 < k := by
+    by_cases e : k = 0
+    · simp [e,count] at hm
+    · omega
+  have small {i} (hi : i < m) : x i < n := by
+    have first : x i < m * width k n :=
+      Nat.lt_of_lt_of_le (c.1 i hi).2 (Nat.mul_le_mul_right _ hi)
+    have hmn : m ≤ 4*k*m :=
+      by simpa only [Nat.one_mul] using Nat.mul_le_mul_right m (show 1 ≤ 4*k by omega)
+    exact Nat.lt_of_lt_of_le first (Nat.le_trans (Nat.mul_le_mul_right _ hmn)
+      (Nat.mul_div_le n (4*k*m)))
+  have cap : rsum n (fun t => votes m x t ^ 2) ≤ 3 * (m:Int) * n := by
+    rw [energy_identity n c.1]
+    have g : (m:Int) * (m-3:Int) * n ≤ 4 * total n m x := c.2
     grind
-  omega
+  apply split_of_energy small _ h hr
+  apply Int.lt_of_le_of_lt cap
+  have hbig : (6:Int) * d < m := by exact_mod_cast hm
+  have pos : (0:Int) < a * (m:Int) := Int.mul_pos (by omega) (by omega)
+  have := Int.mul_lt_mul_of_pos_left hbig pos
+  unfold n
+  push_cast
+  grind
 
 /-- The additional hypothesis of `both_of_aligned`. -/
 def AlignedTest : Prop :=
