@@ -28,10 +28,16 @@ private instance (i : Nat) : Decidable (live i) := by unfold live; infer_instanc
 private def transition (u : Nat) (y : Bool) (v : Nat) : Bool :=
   if live u ∧ live v then step u y == v else decide (u < v)
 
+private def inRange (d u : Nat) : Prop :=
+  u < top + 70 ∧ (70 ≤ u ∨ u < frontCost d - frontCost (d-1)) ∧
+  (u < top ∨ top + 70 ≤ u + (backCost d - backCost (d-1)))
+
+private instance (d u : Nat) : Decidable (inRange d u) := by unfold inRange; infer_instance
+
 private def test (i : Nat) (x : Bool) : Bool :=
   let u := ext i x
   let j := step i (bne (a i) (b i || x))
-  decide (u < top + 70) &&
+  decide (inRange (depth i) u) &&
   (if live u then (depth u == depth i + 1 && a u == b i && b u == x) else true) &&
   (if live j then
     ((x && !b i) || transition u false (ext j false)) &&
@@ -132,8 +138,49 @@ private theorem good82 : chunk 82 = true := by decide +kernel
 private theorem good83 : chunk 83 = true := by decide +kernel
 private theorem good84 : chunk 84 = true := by decide +kernel
 private theorem good85 : chunk 85 = true := by decide +kernel
+private theorem good86 : chunk 86 = true := by decide +kernel
+private theorem good87 : chunk 87 = true := by decide +kernel
+private theorem good88 : chunk 88 = true := by decide +kernel
+private theorem good89 : chunk 89 = true := by decide +kernel
+private theorem good90 : chunk 90 = true := by decide +kernel
+private theorem good91 : chunk 91 = true := by decide +kernel
+private theorem good92 : chunk 92 = true := by decide +kernel
+private theorem good93 : chunk 93 = true := by decide +kernel
+private theorem good94 : chunk 94 = true := by decide +kernel
+private theorem good95 : chunk 95 = true := by decide +kernel
+private theorem good96 : chunk 96 = true := by decide +kernel
+private theorem good97 : chunk 97 = true := by decide +kernel
+private theorem good98 : chunk 98 = true := by decide +kernel
+private theorem good99 : chunk 99 = true := by decide +kernel
+private theorem good100 : chunk 100 = true := by decide +kernel
+private theorem good101 : chunk 101 = true := by decide +kernel
+private theorem good102 : chunk 102 = true := by decide +kernel
+private theorem good103 : chunk 103 = true := by decide +kernel
+private theorem good104 : chunk 104 = true := by decide +kernel
+private theorem good105 : chunk 105 = true := by decide +kernel
+private theorem good106 : chunk 106 = true := by decide +kernel
+private theorem good107 : chunk 107 = true := by decide +kernel
+private theorem good108 : chunk 108 = true := by decide +kernel
+private theorem good109 : chunk 109 = true := by decide +kernel
+private theorem good110 : chunk 110 = true := by decide +kernel
+private theorem good111 : chunk 111 = true := by decide +kernel
+private theorem good112 : chunk 112 = true := by decide +kernel
+private theorem good113 : chunk 113 = true := by decide +kernel
+private theorem good114 : chunk 114 = true := by decide +kernel
+private theorem good115 : chunk 115 = true := by decide +kernel
+private theorem good116 : chunk 116 = true := by decide +kernel
+private theorem good117 : chunk 117 = true := by decide +kernel
+private theorem good118 : chunk 118 = true := by decide +kernel
+private theorem good119 : chunk 119 = true := by decide +kernel
+private theorem good120 : chunk 120 = true := by decide +kernel
+private theorem good121 : chunk 121 = true := by decide +kernel
+private theorem good122 : chunk 122 = true := by decide +kernel
+private theorem good123 : chunk 123 = true := by decide +kernel
+private theorem good124 : chunk 124 = true := by decide +kernel
+private theorem good125 : chunk 125 = true := by decide +kernel
+private theorem good126 : chunk 126 = true := by decide +kernel
 
-private theorem verified : ∀ d, d < 86 → chunk d = true
+private theorem verified : ∀ d, d < 127 → chunk d = true
   | 0, _ => good0
   | 1, _ => good1
   | 2, _ => good2
@@ -220,7 +267,48 @@ private theorem verified : ∀ d, d < 86 → chunk d = true
   | 83, _ => good83
   | 84, _ => good84
   | 85, _ => good85
-  | _ + 86, h => by omega
+  | 86, _ => good86
+  | 87, _ => good87
+  | 88, _ => good88
+  | 89, _ => good89
+  | 90, _ => good90
+  | 91, _ => good91
+  | 92, _ => good92
+  | 93, _ => good93
+  | 94, _ => good94
+  | 95, _ => good95
+  | 96, _ => good96
+  | 97, _ => good97
+  | 98, _ => good98
+  | 99, _ => good99
+  | 100, _ => good100
+  | 101, _ => good101
+  | 102, _ => good102
+  | 103, _ => good103
+  | 104, _ => good104
+  | 105, _ => good105
+  | 106, _ => good106
+  | 107, _ => good107
+  | 108, _ => good108
+  | 109, _ => good109
+  | 110, _ => good110
+  | 111, _ => good111
+  | 112, _ => good112
+  | 113, _ => good113
+  | 114, _ => good114
+  | 115, _ => good115
+  | 116, _ => good116
+  | 117, _ => good117
+  | 118, _ => good118
+  | 119, _ => good119
+  | 120, _ => good120
+  | 121, _ => good121
+  | 122, _ => good122
+  | 123, _ => good123
+  | 124, _ => good124
+  | 125, _ => good125
+  | 126, _ => good126
+  | _ + 127, h => by omega
 
 private theorem checked {i : Nat} (hi : live i) : check i = true := by
   obtain ⟨_,h⟩ := hi
@@ -241,7 +329,7 @@ private theorem depth_lt {i : Nat} (hi : live i) : depth i < 28 := by
   simp only [check,ite_eq_left hi,Bool.and_eq_true,decide_eq_true_eq] at h
   exact h.1.1
 
-private theorem tag {i : Nat} (hi : live i) (x : Bool) : ext i x < top+70 := by
+private theorem tag {i : Nat} (hi : live i) (x : Bool) : inRange (depth i) (ext i x) := by
   have h := tests hi x
   simp only [test,Bool.and_eq_true,decide_eq_true_eq] at h
   exact h.1.1

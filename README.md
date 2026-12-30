@@ -24,7 +24,7 @@ These are partial results on Problem 1. The verification script runs the PrizeKi
 
 ## Period two forces a frequency gap
 
-[The eastern strip proof](research/equality-strips.md) excludes both equality patterns of the alternating-centre estimate. In Lean, any limiting frequency of black bits one site east at white centre ticks must stay at least $1/(29 \cdot 1897)$ away from $7/29$ under eventual alternation. A separate Python calculation excludes the wider interval $(13/55,25/103)$. Whether the centre eventually alternates remains open.
+[The eastern strip proof](research/equality-strips.md) excludes both equality patterns of the alternating-centre estimate. In Lean, any limiting frequency of black bits one site east at white centre ticks must stay at least $1/(29 \cdot 332)$ away from $7/29$ under eventual alternation. A separate Python calculation excludes the wider interval $(13/55,25/103)$. Whether the centre eventually alternates remains open.
 
 ## Cancellation from the single seed
 

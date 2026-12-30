@@ -8,11 +8,11 @@ import Thirty.EqualityGraph
 # A uniform linear gap for both gate potentials
 
 At fixed rank, a stretch of equality forces one of two 29-periodic
-sample words. The eastern strip excludes 1891 consecutive samples of
+sample words. The eastern strip excludes 329 consecutive samples of
 either word, in every phase. Each such interval therefore gains at least
 one unit, uniformly in the starting time. The phases also fix the meter
 residue modulo four on every equality edge. This yields a four-unit gain
-in 1897 observations and a fixed window obstruction.
+in 332 observations and a fixed window obstruction.
 -/
 
 @[expose] public section
@@ -22,7 +22,7 @@ namespace Thirty.GateDrift
 open Ruliology.CellularAutomata Rule30Jen
 
 private theorem no_pattern {S : Nat} (h : Stripe S) (r p : Nat) (hp : p < 29) :
-    ¬ ∀ k, k < 1891 → sample S k = pattern r ((p+k)%29) := by
+    ¬ ∀ k, k < 329 → sample S k = pattern r ((p+k)%29) := by
   let row (t i : Nat) := cell (S+t) i
   have law (t i : Nat) :
       row (t+1) (i+1) = bne (row t i) (row t (i+1) || row t (i+2)) := by
@@ -48,7 +48,7 @@ private theorem strict_block {S r : Nat} {x : Nat → Nat}
     (flow : ∀ k, x k < 662 ∧ rank (x k) = r ∧
       edgeOK (x k) (x (k+1)) (sample S k) = true)
     (h : Stripe S) (k : Nat) :
-    meter S r x k < meter S r x (k+1891) := by
+    meter S r x k < meter S r x (k+329) := by
   have mono (a b : Nat) (lt : a ≤ b) : meter S r x a ≤ meter S r x b := by
     induction b with
     | zero => rw [show a = 0 by omega]; exact Int.le_refl _
@@ -58,13 +58,13 @@ private theorem strict_block {S r : Nat} {x : Nat → Nat}
       exact Int.le_trans (ih (by omega)) (metered flow b).1
   apply Int.lt_of_not_ge
   intro flat
-  have tight (i : Nat) (fit : i < 1891) :
+  have tight (i : Nat) (fit : i < 329) :
       phase (x (k+i+1)) = (phase (x (k+i))+1)%29 ∧
       sample S (k+i) = pattern r (phase (x (k+i))) := by
     apply (metered flow (k+i)).2
     exact Int.le_antisymm (metered flow (k+i)).1
       (Int.le_trans (mono _ _ (by omega)) (Int.le_trans flat (mono _ _ (by omega))))
-  have spin (i : Nat) (fit : i < 1891) : phase (x (k+i)) = (phase (x k)+i)%29 := by
+  have spin (i : Nat) (fit : i < 329) : phase (x (k+i)) = (phase (x k)+i)%29 := by
     induction i with
     | zero => exact (Nat.mod_eq_of_lt (bounds (flow k).1).2).symm
     | succ i ih =>
@@ -106,14 +106,14 @@ private theorem fixed_residue {S r : Nat} {x : Nat → Nat}
     decide
   exact at_phase i hz
 
-/-- Each end has a flat edge among four consecutive edges unless the
-gain is already four. Two such edges enclose at least 1891 steps.
-Their levels differ strictly and are congruent modulo four. -/
+/-- Trim strictly increasing end edges. If the total gain is at most
+three, trimming preserves at least 329 steps. The remaining flat end
+edges force the endpoint levels to be congruent modulo four. -/
 private theorem jump_four (f : Nat → Int) (R : Int)
     (step : ∀ i, f i ≤ f (i+1))
-    (jump : ∀ i, f i < f (i+1891))
+    (jump : ∀ i, f i < f (i+329))
     (res : ∀ i, f i = f (i+1) → f i % 4 = R) (k : Nat) :
-    f k + 4 ≤ f (k+1897) := by
+    f k + 4 ≤ f (k+332) := by
   have mono (a b : Nat) (lt : a ≤ b) : f a ≤ f b := by
     induction b with
     | zero => rw [show a = 0 by omega]; exact Int.le_refl _
@@ -121,50 +121,43 @@ private theorem jump_four (f : Nat → Int) (R : Int)
       by_cases h : a = b+1
       · rw [h]; exact Int.le_refl _
       exact Int.le_trans (ih (by omega)) (step b)
-  apply Classical.byContradiction
-  intro bad
-  have flat (s : Nat) (lo : k ≤ s) (hi : s+4 ≤ k+1897) :
-      ∃ i, s ≤ i ∧ i ≤ s+3 ∧ f i = f (i+1) := by
-    by_cases a : f s = f (s+1)
-    · exact ⟨s,by omega,by omega,a⟩
-    by_cases b : f (s+1) = f (s+2)
-    · exact ⟨s+1,by omega,by omega,b⟩
-    by_cases c : f (s+2) = f (s+3)
-    · exact ⟨s+2,by omega,by omega,c⟩
-    refine ⟨s+3,by omega,by omega,?_⟩
-    change f (s+3) = f (s+4)
-    have := mono k s lo
-    have := mono (s+4) (k+1897) hi
-    have := step s
-    have : f (s+1) ≤ f (s+2) := step (s+1)
-    have : f (s+2) ≤ f (s+3) := step (s+2)
-    have : f (s+3) ≤ f (s+4) := step (s+3)
-    omega
-  obtain ⟨i,a,b,e⟩ := flat k (by omega) (by omega)
-  obtain ⟨j,c,d,h⟩ := flat (k+1893) (by omega) (by omega)
-  have := mono k i a
-  have := mono j (k+1897) (by omega)
-  have := jump i
-  have := mono (i+1891) (j+1) (by omega)
-  have := res i e
-  have := res j h
-  omega
+  have trim (n i : Nat) (bad : f (i+n) < f i + 4)
+      (wide : 329 + f (i+n) - f i ≤ (n:Int)) : False := by
+    induction n generalizing i with
+    | zero => simp only [Nat.add_zero] at wide; omega
+    | succ n ih =>
+      rw [← Nat.add_assoc] at bad wide
+      have := step i
+      have := step (i+n)
+      by_cases left : f i = f (i+1)
+      · by_cases right : f (i+n) = f (i+n+1)
+        · have := mono i (i+n+1) (by omega)
+          have := mono (i+329) (i+n+1) (by omega)
+          have := jump i
+          have := res i left
+          have := res (i+n) right
+          omega
+        · exact ih i (by omega) (by omega)
+      · apply ih (i+1) <;> rw [show i+1+n=i+n+1 by omega] <;> omega
+  apply Int.le_of_not_gt
+  intro h
+  exact trim 332 k h (by omega)
 
 private theorem linear_drift {S r : Nat} {x : Nat → Nat}
     (flow : ∀ k, x k < 662 ∧ rank (x k) = r ∧
       edgeOK (x k) (x (k+1)) (sample S k) = true)
     (h : Stripe S) (n : Nat) :
-    costSum S r n + 4*(n/1897) ≤ paySum S r n + 215 := by
+    costSum S r n + 4*(n/332) ≤ paySum S r n + 215 := by
   let f := meter S r x
-  have gain (m : Nat) : f 0 + 4*(m/1897:Nat) ≤ f m := by
+  have gain (m : Nat) : f 0 + 4*(m/332:Nat) ≤ f m := by
     induction m using Nat.strongRecOn with
     | ind m ih =>
-      by_cases hm : 1897 ≤ m
-      · have a := ih (m-1897) (by omega)
-        have b : f (m-1897) + 4 ≤ f m := by
+      by_cases hm : 332 ≤ m
+      · have a := ih (m-332) (by omega)
+        have b : f (m-332) + 4 ≤ f m := by
           simpa only [Nat.sub_add_cancel hm] using
             jump_four f _ (fun k => (metered flow k).1) (strict_block flow h)
-              (fixed_residue flow) (m-1897)
+              (fixed_residue flow) (m-332)
         omega
       · cases m with
         | zero => simp
@@ -183,8 +176,8 @@ private theorem linear_drift {S r : Nat} {x : Nat → Nat}
 private theorem raw_gap {T : Nat}
     (hp : ∀ t, T ≤ t → Rule30Prize.center (t+2) = Rule30Prize.center t) :
     ∃ S ≥ T, Stripe S ∧
-      ((∀ j n, 116*K (S+2*j) n + 4*(n/1897) ≤ 28*n + 215) ∨
-       (∀ j n, 28*n + 4*(n/1897) ≤ 116*K (S+2*j) n + 215)) := by
+      ((∀ j n, 116*K (S+2*j) n + 4*(n/332) ≤ 28*n + 215) ∨
+       (∀ j n, 28*n + 4*(n/332) ≤ 116*K (S+2*j) n + 215)) := by
   obtain ⟨A,late,h⟩ := normalize hp
   obtain ⟨x,live⟩ := path h
   have falling (i : Nat) (_ : 0 ≤ i) : rank (x (i+1)) ≤ rank (x i) := by
@@ -195,7 +188,7 @@ private theorem raw_gap {T : Nat}
   let S := A+2*m
   have stripe : Stripe S := shift h m
   refine ⟨S,by unfold S; omega,stripe,?_⟩
-  have gap (j n : Nat) : costSum (S+2*j) (rank (x m)) n + 4*(n/1897) ≤
+  have gap (j n : Nat) : costSum (S+2*j) (rank (x m)) n + 4*(n/332) ≤
       paySum (S+2*j) (rank (x m)) n + 215 := by
     apply linear_drift (x:=fun i => x (m+j+i)) (h:=shift stripe j)
     intro k
@@ -209,12 +202,12 @@ private theorem raw_gap {T : Nat}
   · right; simpa only [costSum,paySum,low,ite_false] using gap
 
 /-- The gap grows by one unit of the unscaled discrepancy every
-1897 observations. The branch and overhead are uniform on the tail. -/
+332 observations. The branch and overhead are uniform on the tail. -/
 theorem linear_dichotomy {T : Nat}
     (hp : ∀ t, T ≤ t → Rule30Prize.center (t+2) = Rule30Prize.center t) :
     ∃ S ≥ T, Stripe S ∧
-      ((∀ j n, 29*K (S+2*j) n + n/1897 ≤ 7*n + 53) ∨
-       (∀ j n, 7*n + n/1897 ≤ 29*K (S+2*j) n + 53)) := by
+      ((∀ j n, 29*K (S+2*j) n + n/332 ≤ 7*n + 53) ∨
+       (∀ j n, 7*n + n/332 ≤ 29*K (S+2*j) n + 53)) := by
   obtain ⟨S,late,stripe,side⟩ := raw_gap hp
   refine ⟨S,late,stripe,?_⟩
   rcases side with low|high
@@ -230,8 +223,8 @@ theorem linear_dichotomy {T : Nat}
 /-- Two families of arbitrarily late white starts can rule out both
 branches, even if neither family crosses the line of slope 7/29. -/
 theorem exclude_band
-    (above : ∀ A, ∃ S ≥ A, cell S 0 = false ∧ ∃ n, 7*n+54 ≤ 29*K S n + n/1897)
-    (below : ∀ A, ∃ S ≥ A, cell S 0 = false ∧ ∃ n, 29*K S n + 54 ≤ 7*n + n/1897) :
+    (above : ∀ A, ∃ S ≥ A, cell S 0 = false ∧ ∃ n, 7*n+54 ≤ 29*K S n + n/332)
+    (below : ∀ A, ∃ S ≥ A, cell S 0 = false ∧ ∃ n, 29*K S n + 54 ≤ 7*n + n/332) :
     ¬ ∃ T, ∀ t, T ≤ t → Rule30Prize.center (t+2) = Rule30Prize.center t := by
   rintro ⟨T,hp⟩
   obtain ⟨S,_,stripe,side⟩ := linear_dichotomy hp
@@ -253,11 +246,11 @@ theorem exclude_band
     omega
 
 /-- One sufficiently close window per cutoff already excludes period two.
-For example, any exact return to 7/29 after at least 102438 pairs fits. -/
+For example, any exact return to 7/29 after at least 17928 pairs fits. -/
 theorem exclude_close
     (close : ∀ A, ∃ S ≥ A, cell S 0 = false ∧ ∃ n,
-      (29*K S n : Int) - 7*n ≤ (n/1897 : Nat) - (54:Int) ∧
-      7*(n:Int) - 29*K S n ≤ (n/1897 : Nat) - (54:Int)) :
+      (29*K S n : Int) - 7*n ≤ (n/332 : Nat) - (54:Int) ∧
+      7*(n:Int) - 29*K S n ≤ (n/332 : Nat) - (54:Int)) :
     ¬ ∃ T, ∀ t, T ≤ t → Rule30Prize.center (t+2) = Rule30Prize.center t := by
   apply exclude_band
   · intro A
@@ -269,12 +262,12 @@ theorem exclude_close
 
 /-- A single fixed window length now suffices. -/
 theorem exclude_fixed
-    (hits : ∀ A, ∃ S ≥ A, cell S 0 = false ∧ K S 102457 = 24731) :
+    (hits : ∀ A, ∃ S ≥ A, cell S 0 = false ∧ K S 17951 = 4333) :
     ¬ ∃ T, ∀ t, T ≤ t → Rule30Prize.center (t+2) = Rule30Prize.center t := by
   apply exclude_close
   intro A
   obtain ⟨S,late,w,k⟩ := hits A
-  refine ⟨S,late,w,102457,?_⟩
+  refine ⟨S,late,w,17951,?_⟩
   rw [k]
   decide
 

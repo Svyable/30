@@ -10,30 +10,31 @@ ticks, including $B$, by $K(B,n)$.
 [Drift.lean](../Thirty/Drift.lean) proves that one fixed inequality
 holds for **every** $j,n\ge 0$.
 
-- $29K(B,n)+\lfloor n/1897\rfloor\le 7n+53$.
-- $7n+\lfloor n/1897\rfloor\le 29K(B,n)+53$.
+- $29K(B,n)+\lfloor n/332\rfloor\le 7n+53$.
+- $7n+\lfloor n/332\rfloor\le 29K(B,n)+53$.
 
 Dividing by $29n$ shows that any subsequential limit as $n$ grows
-stays at least $1/(29\cdot1897)$ away from $7/29$. In particular,
-an exact count of 24,731 in windows of 102,457 samples at arbitrarily
+stays at least $1/(29\cdot332)$ away from $7/29$. In particular,
+an exact count of 4,333 in windows of 17,951 samples at arbitrarily
 late white starts would rule out period two. This last implication is
 the theorem `exclude_fixed`. Its recurrence hypothesis remains open.
 
-[EqualityGraph.lean](../Thirty/EqualityGraph.lean) rules out 1891
+[EqualityGraph.lean](../Thirty/EqualityGraph.lean) rules out 329
 consecutive samples of either equality pattern by lifting the observed
 path through 27 layers. The checker in
 [EqualityCheck.lean](../Thirty/EqualityCheck.lean) verifies the packed
-data in 86 groups. It uses kernel reduction for each group.
+data in 127 groups. It uses kernel reduction for each group.
 
 The integer potential in [GateDrift.lean](../Thirty/GateDrift.lean)
-is nondecreasing. An interval of 1891 steps with no increase would
+is nondecreasing. An interval of 329 steps with no increase would
 force one of the forbidden patterns. The potential at every flat step
-has a fixed residue modulo four within the branch. If the total increase
-in 1897 steps were less than four, there would be a flat edge among
-the first four steps and another among the last four. The enclosing flat edges have
-the same residue, yet their levels differ strictly. This forces an
-increase of at least four. Summing over blocks and using the original
-potential bound of 215 gives the two displayed inequalities.
+has a fixed residue modulo four within the branch. If the gain in
+332 steps were at most three, remove strict edges from the two ends.
+At most three steps disappear. The remaining interval of at least 329
+steps starts and ends on flat edges, so the endpoint levels are congruent
+modulo four. They differ strictly, a contradiction. Summing the gains
+of four per block and using the original potential bound of 215 gives
+the two displayed inequalities.
 
 ## Sharper bounds from Python
 
@@ -169,21 +170,28 @@ sizes of the strict steps as well as the cap on their spacing.
 ## How the packed graph differs
 
 `scripts/equality_data.py` generates the data of
-`Thirty/EqualityData.lean`. It prunes to exhaustion between lifts,
-first at the left end and then at the right. Every pruning rank is
-less than 70. The 10,905 retained vertices in the two graphs have
-tags 70 through 10,974. Each of the two right extensions of a vertex
-is either a retained vertex at the next width, a tag below 70, or a
-tag from 10,975 to 11,044. The last two cases represent removal from
-the left or the right. A temporal edge involving a removed vertex
-must go from a smaller tag to a larger one. Therefore after deleting
-70 rows from each end, only retained vertices remain.
+`Thirty/EqualityData.lean`. It keeps up to 400 vertices at an
+intermediate layer when possible, choosing which end to prune based
+on how many vertices each choice removes. The final lift at each of
+the two target widths prunes until no edge path can remain. Every
+pruning rank is below 70. The 16,185 retained vertices have tags
+70 through 16,254. Each extension is a retained vertex at the next
+width, a tag below 70, or a tag from 16,255 to 16,324. The latter
+two ranges represent deletions from the front and back respectively.
 
-The packed checker looks at one vertex, its temporal successors and
-their extensions at a time. After 27 lifts at a conservative cost of
-140 ticks each, a path with 3781 rows would have at least one vertex
-at width 28, but every retained vertex has depth below 28. This is
-the argument behind the bound of 1891 white ticks.
+The checker proves that every temporal edge involving a removed
+vertex goes from a smaller tag to a larger one. It checks tighter
+bounds on the available tags separately at each depth. If there are
+$L$ front ranks and $R$ back ranks, deleting $L$ rows from the
+front and $R$ from the back leaves only retained vertices. The proof
+uses the larger cost of the two templates at each depth and each end.
+
+The cumulative costs over 27 lifts are 349 at the front and 306 at
+the back. The 329 samples occupy 657 rows from the first to the last
+white tick inclusive. At least the row at offset 349 survives to
+width 28. The table has no retained vertex at that depth, a
+contradiction. The sharper Python calculation uses a larger graph
+and handles the two costs separately for each template.
 
 The argument leaves open whether either branch is realized.
 It does not prove nonperiodicity or unconditional centre balance.

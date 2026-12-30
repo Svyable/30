@@ -3,22 +3,29 @@ from equality_strips import seed, expand, Graph
 from pathlib import Path
 
 
-def prune(graph):
+def prune(graph, limit):
+    """Alternate source and sink pruning, retaining bounded intermediate layers."""
     alive = set(range(len(graph.labels)))
     tags = [None] * len(alive)
-    for d in (0, 1):
-        for rank in range(71):
-            if d == 0:
-                keep = alive & {j for i in alive for j in graph.edges[i]}
-            else:
-                keep = {i for i in alive if any(j in alive for j in graph.edges[i])}
-            if keep == alive:
-                break
-            if rank >= 70:
-                raise ValueError("pruning exceeds 70 ticks")
-            for i in alive - keep:
-                tags[i] = -rank - 1 if d == 0 else -71 - rank
-            alive = keep
+    left = right = 0
+    while len(alive) > limit:
+        incoming = {j for i in alive for j in graph.edges[i]}
+        after_left = alive & incoming
+        after_right = {i for i in alive if any(j in alive for j in graph.edges[i])}
+        if after_left == after_right == alive:
+            break
+        if len(after_left) <= len(after_right):
+            for i in alive - after_left:
+                tags[i] = -left - 1
+            alive = after_left
+            left += 1
+        else:
+            for i in alive - after_right:
+                tags[i] = -right - 71
+            alive = after_right
+            right += 1
+    if left > 70 or right > 70:
+        raise ValueError("pruning exceeds rank capacity")
     nodes = sorted(alive)
     ids = {i: k for k, i in enumerate(nodes)}
     nxt = Graph(
@@ -27,20 +34,24 @@ def prune(graph):
     )
     for i in nodes:
         tags[i] = ids[i]
-    return nxt, tags
+    return nxt, tags, left, right
 
 
 def pack():
     rows = []
     starts = []
-    for bits in (17369353, 17318473):
+    left = [0]*28
+    right = [0]*28
+    for bits, width in [(17369353, 15), (17318473, 28)]:
         g = seed(bits)
         starts.append(70 + len(rows))
         depth = 0
         while g.labels:
             depth += 1
             base = 70 + len(rows)
-            ng, tags = prune(expand(g))
+            ng, tags, l, r = prune(expand(g), 400 if depth + 1 < width else 0)
+            left[depth] = max(left[depth], l)
+            right[depth] = max(right[depth], r)
             for i, (a, b) in enumerate(g.labels):
                 step = [0, 0]
                 for j in g.edges[i]:
@@ -64,7 +75,9 @@ def pack():
                       (tag(x) << 36) + (tag(y) << 50))
     if max(values) >= 1 << 64 or top + 70 > 16384:
         raise ValueError("packing overflow")
-    return starts, values
+    def prefix(costs):
+        return sum(sum(costs[:i+1]) << (10*i) for i in range(28))
+    return starts, values, prefix(left), prefix(right)
 
 
 def render(values):
@@ -84,7 +97,7 @@ def render(values):
 
 
 if __name__ == "__main__":
-    starts, values = pack()
+    starts, values, left, right = pack()
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check the committed table")
@@ -93,6 +106,8 @@ if __name__ == "__main__":
     source = ("module\n\n@[expose] public section\nnamespace Thirty.EqualityGraph\n\n"
                     f"def top : Nat := {len(values)}\n"
                     f"def start (high : Bool) := if high then {starts[1]} else {starts[0]}\n\n"
+                    f"def frontCost (d : Nat) := Nat.land (Nat.shiftRight {hex(left)} (10*d)) 1023\n"
+                    f"def backCost (d : Nat) := Nat.land (Nat.shiftRight {hex(right)} (10*d)) 1023\n\n"
                     "set_option maxRecDepth 8192 in\ndef table (i : Nat) : Nat :=\n" +
                     render(values) + "\n\nend Thirty.EqualityGraph\n")
 
