@@ -14,6 +14,13 @@ The [official Wolfram Rule 30 Prizes](https://rule30prize.org/) offer three sepa
 
 The [official Rule30PrizeKit, pinned at 7d3db02c](https://github.com/WolframInstitute/Rule30PrizeKit/tree/7d3db02c24801be01b618a0d6514f565cda2dee4) defines the actual Lean constants, established reductions, and checker. Use Lean 4.35.0 and the pinned compatible Mathlib. Check current official definitions and prize eligibility before submission; P3 currently has a reference model and multiple non-equivalent formulations, and the kit's checker does not yet take it as a full prize claim.
 
+## New results on the prize sequence
+
+- [Distance from periodic words](research/spectrum.md). Any period up to 4,096 requires at least **255,903 bit changes** on the first 589,824 bits. Lean checks the exact signed correlation range across all positive lags. A subquadratic sum of positive correlations would settle P1 and P2.
+- [Excluded periods](research/clock.md). An explicit collection of at least $1.507962^n/149$ distinct length-$n$ words cannot repeat forever after any transient, for every $n>0$.
+- [Horizontal prediction](research/edge-bias.md). A pair of rows matching across a horizontal window and splitting at its western neighbour would suffice for P1 if such pairs occur at unbounded widths. A stronger empirical bound would imply normality.
+- [State cost](research/deadline.md). Any correct machine meeting the bit-length-plus-one deadline on all inputs from 16,384 to 262,143 needs at least **4,096 control states** in the kit model.
+
 ## Lean results and reproduction
 
 [The proof guide](research/frontier.md) covers the exact finite minimum **T + P = 589805** over fits to the first 589824 centre bits and the bound of 4782939 total steps on every 262144-input block starting at or above 131072.

@@ -1,0 +1,17 @@
+{
+  "length": 589824,
+  "black": 295261,
+  "high": {
+    "lag": 7766,
+    "value": 3112
+  },
+  "low": {
+    "lag": 105545,
+    "value": -3365
+  },
+  "positive_sum": 120908792,
+  "budget": 242407408,
+  "periods_checked": 4096,
+  "best_errors": 274544,
+  "best_period": 3970
+}

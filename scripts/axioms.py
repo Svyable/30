@@ -21,12 +21,26 @@ Factorial.prefix_bound Factorial.cubic Factorial.overlap Factorial.balance Facto
 Factorial.splits Factorial.aperiodic Factorial.time Factorial.of_quartic Factorial.joint
 Mean.dips Mean.select_stride Mean.rare_stride Mean.transfer Mean.balance Mean.splits
 Mean.aperiodic Mean.time Mean.joint
+Clock.checked Clock.distinct Clock.size Clock.growth Clock.determines Clock.mixture
+Clock.deadline Clock.exclude Clock.center
+EdgeBias.code_lt EdgeBias.code_inj EdgeBias.same_past EdgeBias.same_tip_iff
+EdgeBias.local_bound EdgeBias.prediction_bound EdgeBias.period_bound
+EdgeBias.problem1_of_misses EdgeBias.problem1_of_twins EdgeBias.matches_iff
+EdgeBias.extension_bias EdgeBias.frequency_bound EdgeBias.balance_bound
+EdgeBias.both_of_small EdgeBias.normal_of_small EdgeBias.problem1_of_unbounded_twins
+EdgeBias.local_optimum EdgeBias.depth_mono
+Radix.probe Repair.energy Repair.cost Repair.robust
+Cancellation.prediction Cancellation.uniform Cancellation.balance
+Cancellation.aperiodic Cancellation.joint
 scan_spec extend Rays.steps""".split()
 root = sys.argv[1]
 if root == "Thirty":
     heads += """Checkpoints.swept terminal_mask prefix_lower prefix_attained
                 transient_add_period_ge dyadic_optimum Rays.exact_coverage Rays.sixteen Rays.pointwise
-                Cost.block Cost.wt_spec Cost.counts Cost.total_time""".split()
+                Cost.block Cost.wt_spec Cost.counts Cost.total_time
+                Deadline.checked Deadline.separates Deadline.capacity Deadline.states
+                Deadline.misses Deadline.obstruction Spectrum.checked Spectrum.bounds
+                Spectrum.attained Spectrum.distance Spectrum.short_period""".split()
 elif root != "Thirty.Structural":
     raise SystemExit("Unexpected root")
 audit = f"import {root}\n" + "".join(f"#print axioms Thirty.{name}\n" for name in heads)
