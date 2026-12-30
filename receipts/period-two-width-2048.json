@@ -2,6 +2,7 @@
   "horizon_t": 2048,
   "slack": 32,
   "independent_controls": 128,
+  "independent_driven_controls": 128,
   "tested_black_start_times": 1002,
   "unresolved_in_window": [],
   "first_forced_black_beyond_width_histogram": {
