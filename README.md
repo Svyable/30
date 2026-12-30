@@ -14,7 +14,15 @@ The [official Wolfram Rule 30 Prizes](https://rule30prize.org/) offer three sepa
 
 The [official Rule30PrizeKit, pinned at 7d3db02c](https://github.com/WolframInstitute/Rule30PrizeKit/tree/7d3db02c24801be01b618a0d6514f565cda2dee4) defines the actual Lean constants, established reductions, and checker. Use Lean 4.35.0 and the pinned compatible Mathlib. Check current official definitions and prize eligibility before submission; P3 currently has a reference model and multiple non-equivalent formulations, and the kit's checker does not yet take it as a full prize claim.
 
-## New results on the prize sequence
+## Cancellation from the single seed
+
+[The equivalent test](research/diagonal-test.md) · [Paired rows](research/pivot.md) · [Unconditional saving](research/loss.md) · [Exact budget](Thirty/BudgetCheck.lean)
+
+The positive correlation budget satisfies $B(N)=o(N^2)$ **if and only if** every fixed width admits a passing stride at all sufficiently large horizons. A pass uses one signed count at each of a finite list of lags, computed by restarting Rule 30 on cropped rows. The required strides remain open. A proof would settle both P1 and P2.
+
+Lean gives the unconditional bound $B(N)\le N^2-5N\max(0,\lfloor\log_2 N\rfloor-5)$ and the exact value $B(589824)=242407408$. The finite check reaches every width through 70 at that horizon, for all admissible strides.
+
+## Further results on the prize sequence
 
 - [Distance from periodic words](research/spectrum.md). Any period up to 4,096 requires at least **255,903 bit changes** on the first 589,824 bits. Lean checks the exact signed correlation range across all positive lags. A subquadratic sum of positive correlations would settle P1 and P2.
 - [Excluded periods](research/clock.md). An explicit collection of at least $1.507962^n/149$ distinct length-$n$ words cannot repeat forever after any transient, for every $n>0$.

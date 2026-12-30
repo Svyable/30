@@ -29,13 +29,23 @@ EdgeBias.problem1_of_misses EdgeBias.problem1_of_twins EdgeBias.matches_iff
 EdgeBias.extension_bias EdgeBias.frequency_bound EdgeBias.balance_bound
 EdgeBias.both_of_small EdgeBias.normal_of_small EdgeBias.problem1_of_unbounded_twins
 EdgeBias.local_optimum EdgeBias.depth_mono
-Radix.probe Repair.energy Repair.cost Repair.robust
+Radix.unit_ok Radix.peel Radix.linear Radix.actual Radix.noCarry Radix.corr_range Radix.probe Repair.energy Repair.cost Repair.robust
 Cancellation.prediction Cancellation.uniform Cancellation.balance
 Cancellation.aperiodic Cancellation.joint
+Pivot.transport Pivot.local_selector Pivot.from_crop Pivot.flip Pivot.pair_score Pivot.identity Pivot.remainder Pivot.bound Pivot.vanishes Pivot.converse Pivot.signed_bound Pivot.upper_iff Pivot.across Pivot.defect_iff Pivot.locked Pivot.problem1_iff
+Loss.short_overlap Loss.sparse Loss.matching Loss.of_counts Loss.erosion Loss.logarithmic
+Dilate.select_stride Dilate.every Dilate.often
+Translate.inner Translate.origin Translate.full Translate.translate
+Progression.row_bound Progression.transfer Progression.accuracy Progression.iff_every Progression.iff_often Progression.joint Progression.aperiodic
+DiagonalTest.sound DiagonalTest.complete DiagonalTest.iff_tail DiagonalTest.iff_recurrent DiagonalTest.joint DiagonalTest.aperiodic DiagonalTest.fixed DiagonalTest.of_upper
+Clip.positive_ok Clip.total_ok
+Envelope.certified Envelope.drift
 scan_spec extend Rays.steps""".split()
 root = sys.argv[1]
 if root == "Thirty":
-    heads += """Checkpoints.swept terminal_mask prefix_lower prefix_attained
+    heads += """Clip.measured
+BudgetCheck.exact_value BudgetCheck.thousand BudgetCheck.hundred BudgetCheck.all_strides
+                Checkpoints.swept terminal_mask prefix_lower prefix_attained
                 transient_add_period_ge dyadic_optimum Rays.exact_coverage Rays.sixteen Rays.pointwise
                 Cost.block Cost.wt_spec Cost.counts Cost.total_time
                 Deadline.checked Deadline.separates Deadline.capacity Deadline.states

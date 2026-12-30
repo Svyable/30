@@ -41,9 +41,9 @@ def flag (n : Nat) (v : Int) (cap : Nat) : Nat :=
   ((v + (2097151-(cap:Int)) * unitWord n) % (2^(22*n) : Int)).toNat &&&
     (2097152 * unitWord n)
 
-private abbrev base : Int := 4194304
+abbrev base : Int := 4194304
 
-private def ev (n : Nat) (f : Nat → Int) : Int := rsum n fun i => f i * base^i
+def ev (n : Nat) (f : Nat → Int) : Int := rsum n fun i => f i * base^i
 
 private theorem scale (i : Nat) : (2:Int)^(22*i) = base^i := by
   rw [Int.pow_mul]; rfl
@@ -105,7 +105,7 @@ private theorem pack_ok (r : Bool) (k l x : Nat) :
   simp only [pack, pass_eq]
   exact join_bits (spread_ok ..) (spread_ok ..)
 
-private theorem unit_ok (n : Nat) : (unitWord n : Int) = ev n (fun _ => 1) := by
+theorem unit_ok (n : Nat) : (unitWord n : Int) = ev n (fun _ => 1) := by
   have h : ev n (fun _ => 1) * (base-1) = base^n-1 := by
     induction n with
     | zero => simp [ev]
@@ -132,12 +132,12 @@ private theorem next (f g : Nat → Int) (d : Nat) :
   intro i _
   rw [show d+1-(1+i) = d-i by omega]
 
-private theorem peel (n : Nat) (f : Nat → Int) :
+theorem peel (n : Nat) (f : Nat → Int) :
     ev (n+1) f = f 0 + ev n (fun i => f (1+i)) * base := by
   rw [Nat.add_comm n 1, cat]
   simp [ev, rsum_succ,Int.pow_one]
 
-private theorem linear (n : Nat) (a b : Int) (f g : Nat → Int) :
+theorem linear (n : Nat) (a b : Int) (f g : Nat → Int) :
     ev n (fun i => a*f i + b*g i) = a*ev n f + b*ev n g := by
   unfold ev
   rw [← rsum_mul, ← rsum_mul, ← rsum_add]
@@ -177,7 +177,7 @@ private theorem flip (n : Nat) (a : Nat → Int) :
 
 def corr (N p : Nat) := rsum (N-p) fun i => z i * z (i+p)
 
-private theorem actual {k l s a x N : Nat} (size : N = 2^k+2^l)
+theorem actual {k l s a x N : Nat} (size : N = 2^k+2^l)
     (h : Prefix s N N a x) :
     ∃ q, value k l s = ev N (fun i => corr N (N-1-i)) + base^N*q := by
   let g := fun j => z (N-1-j)
@@ -209,7 +209,7 @@ private theorem actual {k l s a x N : Nat} (size : N = 2^k+2^l)
   rw [show N-1-(i-j) = j+(N-1-i) by omega]
 
 
-private theorem noCarry {n : Nat} {f : Nat → Int} (hf : ∀ i < n, 0 ≤ f i ∧ f i < base) :
+theorem noCarry {n : Nat} {f : Nat → Int} (hf : ∀ i < n, 0 ≤ f i ∧ f i < base) :
     0 ≤ ev n f ∧ ev n f < base^n := by
   induction n with
   | zero => simp [ev]
@@ -284,7 +284,7 @@ private theorem detect {n i cap : Nat} {v q : Int} {f : Nat → Int}
   dsimp [d,a]
   omega
 
-private theorem corr_range (N p : Nat) : -(N:Int) ≤ corr N p ∧ corr N p ≤ N := by
+theorem corr_range (N p : Nat) : -(N:Int) ≤ corr N p ∧ corr N p ≤ N := by
   have h := rsum_abs_le (N-p) (f:=fun i => z i * z (i+p)) (by
     intro i
     unfold z
