@@ -15,3 +15,7 @@ public import Thirty.Mean
 public import Thirty.Clock
 public import Thirty.EdgeBias
 public import Thirty.Cancellation
+public import Thirty.Loss
+public import Thirty.DiagonalTest
+public import Thirty.Envelope
+public import Thirty.Half

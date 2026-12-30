@@ -1,0 +1,108 @@
+{
+  "audit": {
+    "depth": 192,
+    "cropped_rows": 384,
+    "identities": 18528
+  },
+  "widths": [
+    {
+      "n": 1024,
+      "max_width": 8,
+      "first_stride": 1,
+      "worst_excess": 30,
+      "lag": 1,
+      "slack": 64,
+      "rejected_next_strides": 1
+    },
+    {
+      "n": 2048,
+      "max_width": 11,
+      "first_stride": 2,
+      "worst_excess": 21,
+      "lag": 18,
+      "slack": 1124,
+      "rejected_next_strides": 1
+    },
+    {
+      "n": 4096,
+      "max_width": 22,
+      "first_stride": 1,
+      "worst_excess": 41,
+      "lag": 19,
+      "slack": 488,
+      "rejected_next_strides": 0
+    },
+    {
+      "n": 8192,
+      "max_width": 28,
+      "first_stride": 1,
+      "worst_excess": 58,
+      "lag": 22,
+      "slack": 1696,
+      "rejected_next_strides": 1
+    },
+    {
+      "n": 16384,
+      "max_width": 31,
+      "first_stride": 1,
+      "worst_excess": 132,
+      "lag": 28,
+      "slack": 16,
+      "rejected_next_strides": 2
+    },
+    {
+      "n": 32768,
+      "max_width": 47,
+      "first_stride": 1,
+      "worst_excess": 172,
+      "lag": 31,
+      "slack": 432,
+      "rejected_next_strides": 1
+    },
+    {
+      "n": 65536,
+      "max_width": 67,
+      "first_stride": 1,
+      "worst_excess": 241,
+      "lag": 57,
+      "slack": 948,
+      "rejected_next_strides": 1
+    },
+    {
+      "n": 131072,
+      "max_width": 73,
+      "first_stride": 3,
+      "worst_excess": 425,
+      "lag": 96,
+      "slack": 6972,
+      "rejected_next_strides": 2
+    },
+    {
+      "n": 262144,
+      "max_width": 80,
+      "first_stride": 5,
+      "worst_excess": 552,
+      "lag": 85,
+      "slack": 85504,
+      "rejected_next_strides": 4
+    },
+    {
+      "n": 524288,
+      "max_width": 114,
+      "first_stride": 5,
+      "worst_excess": 954,
+      "lag": 270,
+      "slack": 89264,
+      "rejected_next_strides": 4
+    },
+    {
+      "n": 589824,
+      "max_width": 123,
+      "first_stride": 1,
+      "worst_excess": 1195,
+      "lag": 67,
+      "slack": 1884,
+      "rejected_next_strides": 4
+    }
+  ]
+}

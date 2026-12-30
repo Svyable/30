@@ -73,7 +73,7 @@ If $B(N)=o(N^2)$, every fixed-period table has error fraction tending to
 one-half, uniformly over all tables of that period. The all-white table
 gives Problem 2. Both hypotheses remain open. Even systematic exceptional
 lags are compatible with this test if their total positive contribution is
-subquadratic. The numerical value $B(589824)=242407408$ is one data point.
+subquadratic. The [kernel-certified value](diagonal-test.md) $B(589824)=242407408$ is one data point.
 
 ## How the integer certificate works
 

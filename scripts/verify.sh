@@ -15,7 +15,7 @@ test -z "$(git -C "$kit" status --porcelain --untracked-files=normal -- lean)"
 lean --version | grep -F 'version 4.35.0,'
 (
   cd "$kit/lean"
-  for dep in Rule30SourceEnergy Rule30QuantitativeMaskedJen Rule30VariableBands Rule30Problem3 Rule30Certificates.GateCover Rule30FiniteStrips; do
+  for dep in Rule30SourceEnergy Rule30QuantitativeMaskedJen Rule30VariableBands Rule30Problem3 Rule30Certificates.GateCover Rule30FiniteStrips Rule30WhiteCountGrowth; do
     lake build "Ruliology.CellularAutomata.$dep"
   done
 )
@@ -28,7 +28,7 @@ build_module() {
   echo "Checking $1"
   lean -j1 -DwarningAsError=true -o "$out/$1.olean" "$1.lean"
 }
-for part in Scan Cone Suffix Balance Kicks Propagation Rays Width Phase Quartic ReturnFront GateDrift Dispatch Coherent Factorial Mean Clock EdgeBias Radix Repair Cancellation Structural; do
+for part in Scan Cone Suffix Balance Kicks Propagation Rays Width Phase Quartic ReturnFront GateDrift Dispatch Coherent Factorial Mean Clock EdgeBias Radix Repair Cancellation Pivot Loss Dilate Translate Progression DiagonalTest Half Clip Envelope Structural; do
   build_module "Thirty/$part"
 done
 root=Thirty.Structural
@@ -40,7 +40,7 @@ if [[ "$mode" == full ]]; then
   seq 0 7 | xargs -P 2 -n 1 bash -c '
     echo "Checking Part$0"
     lean -j1 -DwarningAsError=true -o "$out/Thirty/Part$0.olean" "Thirty/Part$0.lean"'
-  for part in Stitch Optimal Residue Cost Deadline LagCheck Spectrum; do
+  for part in Stitch Optimal Residue Cost Deadline LagCheck Spectrum ClipCheck BudgetCheck; do
     build_module "Thirty/$part"
   done
   build_module Thirty
