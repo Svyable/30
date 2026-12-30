@@ -118,9 +118,9 @@ theorem balance (h : Estimate) : Problem2 := by
   rw [Nat.mul_assoc] at mul
   omega
 
-/-- A successful scale k forces both colours in each class modulo
-every divisor of k, between half the horizon and twice the horizon. -/
-theorem split {k d : Nat} (hk : 0 < k) (g : Good k) (hd : d ∣ k)
+/-- A looser energy budget still forces both colours in every class. -/
+theorem split_budget {k d : Nat} (hk : 0 < k)
+    (g : energy k ≤ 4*(k:Int)*count k*horizon k) (hd : d ∣ k)
     {r : Nat} (hr : r < d) :
     ∃ u v : Nat, k ≤ u ∧ u < 2*horizon k ∧ k ≤ v ∧ v < 2*horizon k ∧
       u%d = r ∧ v%d = r ∧ center u ≠ center v := by
@@ -128,21 +128,46 @@ theorem split {k d : Nat} (hk : 0 < k) (g : Good k) (hd : d ∣ k)
   have pos : 0 < a := Nat.mul_pos (Nat.mul_pos (by decide) hk)
     (Nat.pow_pos (Nat.mul_pos (by decide) hk))
   have shape : horizon k = (a+a)*k := by unfold horizon a; grind
-  have hm : 6*k < count k := by
-    have e := Nat.mul_le_mul_right (4*k) (show 4 ≤ 4*k by omega)
-    unfold count
-    rw [Nat.pow_two]
+  have small {i : Nat} (hi : i < count k) : i*k < (a+a)*k := by
+    apply Nat.mul_lt_mul_of_pos_right _ hk
+    have h := Nat.mul_le_mul_right (count k) (show 1 ≤ 2*k by omega)
+    rw [Nat.one_mul] at h
+    unfold a
     omega
-  have c := certificate hk g
-  rw [shape] at c ⊢
+  have cap : energy k < (a:Int) * (count k:Int)^2 := by
+    apply Int.lt_of_le_of_lt g
+    rw [shape]
+    have h : 8*k*k < count k := by
+      have pp := Nat.mul_pos hk hk
+      unfold count
+      grind
+    have h' : 8*(k:Int)*k < count k := by exact_mod_cast h
+    have pos' : 0 < (a:Int)*(count k:Int) := Int.mul_pos (by omega) (by omega)
+    have := Int.mul_lt_mul_of_pos_left h' pos'
+    push_cast
+    grind
+  unfold energy at cap
+  rw [shape] at cap ⊢
   have rk := Nat.lt_of_lt_of_le hr (Nat.le_of_dvd hk hd)
-  obtain ⟨u,v,lu,hu,lv,hv,ru,rv,ne⟩ := split_of_aligned pos hm c
+  obtain ⟨u,v,lu,hu,lv,hv,ru,rv,ne⟩ := split_of_energy (x:=fun i => i*k) small cap
     (fun i _ => Nat.dvd_mul_left k i) rk
   have reach := Nat.mul_le_mul_right k pos
   rw [Nat.one_mul] at reach
   refine ⟨u,v,by omega,hu,by omega,hv,?_,?_,ne⟩
   · rw [← Nat.mod_mod_of_dvd _ hd,ru,Nat.mod_eq_of_lt hr]
   · rw [← Nat.mod_mod_of_dvd _ hd,rv,Nat.mod_eq_of_lt hr]
+
+/-- A successful scale k forces both colours in each class modulo
+every divisor of k, between half the horizon and twice the horizon. -/
+theorem split {k d : Nat} (hk : 0 < k) (g : Good k) (hd : d ∣ k)
+    {r : Nat} (hr : r < d) :
+    ∃ u v : Nat, k ≤ u ∧ u < 2*horizon k ∧ k ≤ v ∧ v < 2*horizon k ∧
+      u%d = r ∧ v%d = r ∧ center u ≠ center v := by
+  apply split_budget hk _ hd hr
+  apply Int.le_trans g
+  have small : (3:Int) ≤ 4*k := by omega
+  exact Int.mul_le_mul_of_nonneg_right
+    (Int.mul_le_mul_of_nonneg_right small (by omega)) (by omega)
 
 /-- For splitting alone it suffices to hit arbitrarily large multiples
 of each modulus, even when there are arbitrarily large gaps. -/

@@ -174,7 +174,7 @@ private theorem shifted (s n : Nat) :
   unfold D0
   omega
 
-private theorem boundary {b m : Nat} {x : Nat → Nat} (hx : Bands b m x) (n : Nat) :
+theorem boundary {b m : Nat} {x : Nat → Nat} (hx : Bands b m x) (n : Nat) :
     (m:Int) * (D0 n - 2*(m*b:Nat)) ≤ rsum n (votes m x) ∧
     rsum n (votes m x) ≤ (m:Int) * (D0 n + 2*(m*b:Nat)) := by
   unfold votes
