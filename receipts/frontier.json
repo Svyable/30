@@ -1,0 +1,222 @@
+{
+  "scope": "Finite single-seed diagnostics. No conclusion about convergence.",
+  "length": 589824,
+  "sha256_one_byte_per_bit": "69d80fb93b7dfe0e583486d0be1092faed51026a46c64eed45cc3ec57482cc3e",
+  "last_twenty": "10100100001110000100",
+  "first_shorter_occurrence": 352282,
+  "black": 295261,
+  "signed_discrepancy": 698,
+  "rays_missing_flip": {
+    "14": [],
+    "15": []
+  },
+  "first_complete_15bit_prefix": 588646,
+  "classes_exceeding_step_budget": {
+    "16": 65186,
+    "17": 114850,
+    "18": 98191
+  },
+  "time_floor_per_262144": 4782939,
+  "aligned": [
+    {
+      "k": 1,
+      "n": 32768,
+      "windows": 16,
+      "width": 512,
+      "mismatches": 1967208,
+      "threshold": 1703936,
+      "passes": true,
+      "discrepancy": 282
+    },
+    {
+      "k": 2,
+      "n": 32768,
+      "windows": 64,
+      "width": 64,
+      "mismatches": 33034302,
+      "threshold": 31981568,
+      "passes": true,
+      "discrepancy": 282
+    },
+    {
+      "k": 3,
+      "n": 32768,
+      "windows": 144,
+      "width": 18,
+      "mismatches": 168738432,
+      "threshold": 166330368,
+      "passes": true,
+      "discrepancy": 282
+    },
+    {
+      "k": 4,
+      "n": 32768,
+      "windows": 256,
+      "width": 8,
+      "mismatches": 534555956,
+      "threshold": 530579456,
+      "passes": true,
+      "discrepancy": 282
+    },
+    {
+      "k": 1,
+      "n": 262144,
+      "windows": 16,
+      "width": 4096,
+      "mismatches": 15731356,
+      "threshold": 13631488,
+      "passes": true,
+      "discrepancy": 634
+    },
+    {
+      "k": 2,
+      "n": 262144,
+      "windows": 64,
+      "width": 512,
+      "mismatches": 264121741,
+      "threshold": 255852544,
+      "passes": true,
+      "discrepancy": 634
+    },
+    {
+      "k": 3,
+      "n": 262144,
+      "windows": 144,
+      "width": 151,
+      "mismatches": 1349302208,
+      "threshold": 1330642944,
+      "passes": true,
+      "discrepancy": 634
+    },
+    {
+      "k": 4,
+      "n": 262144,
+      "windows": 256,
+      "width": 64,
+      "mismatches": 4278447331,
+      "threshold": 4244635648,
+      "passes": true,
+      "discrepancy": 634
+    },
+    {
+      "k": 5,
+      "n": 262144,
+      "windows": 400,
+      "width": 32,
+      "mismatches": 10459495236,
+      "threshold": 10407116800,
+      "passes": true,
+      "discrepancy": 634
+    },
+    {
+      "k": 6,
+      "n": 262144,
+      "windows": 576,
+      "width": 18,
+      "mismatches": 21709447501,
+      "threshold": 21630025728,
+      "passes": true,
+      "discrepancy": 634
+    },
+    {
+      "k": 7,
+      "n": 262144,
+      "windows": 784,
+      "width": 11,
+      "mismatches": 40231572861,
+      "threshold": 40127954944,
+      "passes": true,
+      "discrepancy": 634
+    },
+    {
+      "k": 8,
+      "n": 262144,
+      "windows": 1024,
+      "width": 8,
+      "mismatches": 68652667076,
+      "threshold": 68518150144,
+      "passes": true,
+      "discrepancy": 634
+    },
+    {
+      "k": 1,
+      "n": 393216,
+      "windows": 16,
+      "width": 6144,
+      "mismatches": 23561410,
+      "threshold": 20447232,
+      "passes": true,
+      "discrepancy": 798
+    },
+    {
+      "k": 2,
+      "n": 393216,
+      "windows": 64,
+      "width": 768,
+      "mismatches": 396391979,
+      "threshold": 383778816,
+      "passes": true,
+      "discrepancy": 798
+    },
+    {
+      "k": 3,
+      "n": 393216,
+      "windows": 144,
+      "width": 227,
+      "mismatches": 2024225049,
+      "threshold": 1995964416,
+      "passes": true,
+      "discrepancy": 798
+    },
+    {
+      "k": 4,
+      "n": 393216,
+      "windows": 256,
+      "width": 96,
+      "mismatches": 6417231120,
+      "threshold": 6366953472,
+      "passes": true,
+      "discrepancy": 798
+    },
+    {
+      "k": 5,
+      "n": 393216,
+      "windows": 400,
+      "width": 49,
+      "mismatches": 15689599364,
+      "threshold": 15610675200,
+      "passes": true,
+      "discrepancy": 798
+    },
+    {
+      "k": 6,
+      "n": 393216,
+      "windows": 576,
+      "width": 28,
+      "mismatches": 32559598679,
+      "threshold": 32445038592,
+      "passes": true,
+      "discrepancy": 798
+    },
+    {
+      "k": 7,
+      "n": 393216,
+      "windows": 784,
+      "width": 17,
+      "mismatches": 60343503881,
+      "threshold": 60191932416,
+      "passes": true,
+      "discrepancy": 798
+    },
+    {
+      "k": 8,
+      "n": 393216,
+      "windows": 1024,
+      "width": 12,
+      "mismatches": 102975838642,
+      "threshold": 102777225216,
+      "passes": true,
+      "discrepancy": 798
+    }
+  ]
+}

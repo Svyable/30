@@ -1,0 +1,64 @@
+{
+  "horizon_t": 4096,
+  "slack": 32,
+  "independent_controls": 128,
+  "independent_driven_controls": 128,
+  "tested_black_start_times": 2029,
+  "unresolved_in_window": [],
+  "first_forced_black_beyond_width_histogram": {
+    "1": 1040,
+    "2": 501,
+    "3": 245,
+    "4": 128,
+    "6": 29,
+    "5": 63,
+    "7": 10,
+    "8": 6,
+    "9": 4,
+    "10": 2,
+    "11": 1
+  },
+  "largest_overshoots": [
+    [
+      11,
+      4019
+    ],
+    [
+      10,
+      3756
+    ],
+    [
+      10,
+      2171
+    ],
+    [
+      9,
+      3622
+    ],
+    [
+      9,
+      1606
+    ],
+    [
+      9,
+      1324
+    ],
+    [
+      9,
+      1217
+    ],
+    [
+      8,
+      3585
+    ],
+    [
+      8,
+      3195
+    ],
+    [
+      8,
+      3074
+    ]
+  ],
+  "scope": "Finite checks only; a universal overshoot theorem remains open."
+}

@@ -1,0 +1,98 @@
+{
+  "scope": "Finite single-seed tests only. Eventual success remains open.",
+  "length": 958309,
+  "sha256_one_byte_per_bit": "3794703ba9cc335bd8b47b54dd84453f00c0ff973b34d5bf1fe7ce98a9f63164",
+  "scalar_prefix": 512,
+  "direct_energy_through_k": 4,
+  "passed": 11,
+  "tests": [
+    {
+      "k": 1,
+      "n": 64,
+      "m": 16,
+      "energy": 564,
+      "threshold": 3072,
+      "passes": true
+    },
+    {
+      "k": 2,
+      "n": 1024,
+      "m": 64,
+      "energy": 42772,
+      "threshold": 196608,
+      "passes": true
+    },
+    {
+      "k": 3,
+      "n": 5184,
+      "m": 144,
+      "energy": 699328,
+      "threshold": 2239488,
+      "passes": true
+    },
+    {
+      "k": 4,
+      "n": 16384,
+      "m": 256,
+      "energy": 4331068,
+      "threshold": 12582912,
+      "passes": true
+    },
+    {
+      "k": 5,
+      "n": 40000,
+      "m": 400,
+      "energy": 16137200,
+      "threshold": 48000000,
+      "passes": true
+    },
+    {
+      "k": 6,
+      "n": 82944,
+      "m": 576,
+      "energy": 49440248,
+      "threshold": 143327232,
+      "passes": true
+    },
+    {
+      "k": 7,
+      "n": 153664,
+      "m": 784,
+      "energy": 114986012,
+      "threshold": 361417728,
+      "passes": true
+    },
+    {
+      "k": 8,
+      "n": 262144,
+      "m": 1024,
+      "energy": 267238640,
+      "threshold": 805306368,
+      "passes": true
+    },
+    {
+      "k": 9,
+      "n": 419904,
+      "m": 1296,
+      "energy": 560512508,
+      "threshold": 1632586752,
+      "passes": true
+    },
+    {
+      "k": 10,
+      "n": 640000,
+      "m": 1600,
+      "energy": 1019942968,
+      "threshold": 3072000000,
+      "passes": true
+    },
+    {
+      "k": 11,
+      "n": 937024,
+      "m": 1936,
+      "energy": 1864802012,
+      "threshold": 5442235392,
+      "passes": true
+    }
+  ]
+}
