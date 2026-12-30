@@ -55,6 +55,7 @@ Rank.cover_1111 Rank.cover_101001 Rank.cover_1001111 Rank.cover_1101111
 Rank.cover_10111111 Rank.cover_101111111 Rank.cover_1010011111 Rank.cover_10000001111
 Rank.cover_100000000001 Rank.cover_motif Rank.arrangement_cover Rank.no_arrangement
 Rank.no_arrangement_center
+EqualityGraph.missing GateDrift.linear_dichotomy GateDrift.exclude_band GateDrift.exclude_close GateDrift.exclude_fixed
 scan_spec extend Rays.steps""".split()
 root = sys.argv[1]
 if root == "Thirty":
