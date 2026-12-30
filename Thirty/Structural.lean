@@ -19,3 +19,7 @@ public import Thirty.Loss
 public import Thirty.DiagonalTest
 public import Thirty.Envelope
 public import Thirty.Half
+public import Thirty.Returns
+public import Thirty.Branching
+public import Thirty.Inverse
+public import Thirty.Rank
