@@ -1,8 +1,9 @@
-"""Run the official checker on all public theorems in the cancellation extension.
+"""Run the official checker on all public theorems in the cancellation or return modules.
 
 After scripts/verify.sh, run from the project root with the same kit and Lean.
 Only partial results are checked. No external submission is made.
 """
+import argparse
 import json
 import os
 from pathlib import Path
@@ -17,15 +18,19 @@ PIN = "7d3db02c24801be01b618a0d6514f565cda2dee4"
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--returns", action="store_true", help="Check the return modules")
+    args = parser.parse_args()
+    modules = "Returns Branching Inverse Rank".split() if args.returns else MODULES
     if subprocess.check_output(["git", "-C", KIT, "rev-parse", "HEAD"], text=True).strip() != PIN:
         raise SystemExit("Unexpected kit revision")
     subprocess.run(["git", "-C", KIT, "diff", "--exit-code", "HEAD", "--", "Check.lean"], check=True)
     env = dict(os.environ, LEAN_PATH=os.pathsep.join([str(KIT/"lean/.lake/build/lib/lean"), str(BUILD)]))
     count = 0
-    for module in MODULES:
+    for module in modules:
         source = Path("Thirty", module+".lean").read_text()
         ns = "Clip" if module == "ClipCheck" else module
-        heads = ["Thirty."+ns+"."+name for name in re.findall(r"^theorem (\w+)", source, re.M)]
+        heads = ["Thirty."+ns+"."+name for name in re.findall(r"^theorem ([\w.]+)", source, re.M)]
         if not heads:
             raise SystemExit("No public theorems found in "+module)
         cmd = ["lean", "-j1", "--run", KIT/"Check.lean", "Thirty."+module, "--claim", "partial"]
@@ -39,7 +44,7 @@ def main():
             raise SystemExit(proc.stdout)
         count += len(heads)
         print(f"{module} passed for {len(heads)} partial results", flush=True)
-    print(f"Checked {count} partial results in {len(MODULES)} modules")
+    print(f"Checked {count} partial results in {len(modules)} modules")
 
 
 if __name__ == "__main__":

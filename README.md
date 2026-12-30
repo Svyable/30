@@ -14,6 +14,14 @@ The [official Wolfram Rule 30 Prizes](https://rule30prize.org/) offer three sepa
 
 The [official Rule30PrizeKit, pinned at 7d3db02c](https://github.com/WolframInstitute/Rule30PrizeKit/tree/7d3db02c24801be01b618a0d6514f565cda2dee4) defines the actual Lean constants, established reductions, and checker. Use Lean 4.35.0 and the pinned compatible Mathlib. Check current official definitions and prize eligibility before submission; P3 currently has a reference model and multiple non-equivalent formulations, and the kit's checker does not yet take it as a full prize claim.
 
+## Ruling out repeating centres
+
+- [Two cuts of a periodic word](research/rank.md). Lean excludes all finite mixtures of thirteen motifs separated by independently chosen white gaps of at least eleven, repeated after any onset.
+- [Two probes per start](research/inverse.md). For each proposed period $p$, the first free inverse bit at two depths suffices to detect every failure on a tail. The maximum overshoot $3p$ is sharp for these comparisons on arbitrary binary sequences.
+- [Two short return words](research/returns.md). If a period persists to an explicit deadline, every $M$-state observation graph must admit two noncommuting return words of length at most $M$ each. Exponential branching is proved in the graph.
+
+These are partial results on Problem 1. The verification script runs the PrizeKit checker in partial mode on the four modules before the full kernel replay.
+
 ## Cancellation from the single seed
 
 [The equivalent test](research/diagonal-test.md) · [Paired rows](research/pivot.md) · [Unconditional saving](research/loss.md) · [Exact budget](Thirty/BudgetCheck.lean)

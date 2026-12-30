@@ -41,6 +41,20 @@ DiagonalTest.sound DiagonalTest.complete DiagonalTest.iff_tail DiagonalTest.iff_
 Half.transfer Half.iff_powers Half.joint Half.iff_diagonals Half.prizes
 Clip.positive_ok Clip.total_ok
 Envelope.certified Envelope.drift
+Returns.collision Returns.Path.join Returns.Path.shorten Returns.rigidity
+Returns.Branch.binary
+Branching.force Branching.binary Branching.exclude
+Inverse.last Inverse.law Inverse.probe_eq Inverse.exact_horizon
+Inverse.aligned Inverse.detect Inverse.lift Inverse.tail
+Inverse.criterion Inverse.children Inverse.no_period Inverse.obstruction
+Inverse.sharp
+Rank.Relay.append Rank.check_sound Rank.Cover.join Rank.Cover.pad
+Rank.Cover.masked Rank.Cover.exclude Rank.Cover.center Rank.verifies_sound
+Rank.cover_1 Rank.cover_11 Rank.cover_1011 Rank.cover_1101
+Rank.cover_1111 Rank.cover_101001 Rank.cover_1001111 Rank.cover_1101111
+Rank.cover_10111111 Rank.cover_101111111 Rank.cover_1010011111 Rank.cover_10000001111
+Rank.cover_100000000001 Rank.cover_motif Rank.arrangement_cover Rank.no_arrangement
+Rank.no_arrangement_center
 scan_spec extend Rays.steps""".split()
 root = sys.argv[1]
 if root == "Thirty":
