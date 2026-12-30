@@ -12,3 +12,6 @@ public import Thirty.Dispatch
 public import Thirty.Coherent
 public import Thirty.Factorial
 public import Thirty.Mean
+public import Thirty.Clock
+public import Thirty.EdgeBias
+public import Thirty.Cancellation
