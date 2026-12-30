@@ -20,7 +20,11 @@ The [official Rule30PrizeKit, pinned at 7d3db02c](https://github.com/WolframInst
 - [Two probes per start](research/inverse.md). For each proposed period $p$, the first free inverse bit at two depths suffices to detect every failure on a tail. The maximum overshoot $3p$ is sharp for these comparisons on arbitrary binary sequences.
 - [Two short return words](research/returns.md). If a period persists to an explicit deadline, every $M$-state observation graph must admit two noncommuting return words of length at most $M$ each. Exponential branching is proved in the graph.
 
-These are partial results on Problem 1. The verification script runs the PrizeKit checker in partial mode on the four modules before the full kernel replay.
+These are partial results on Problem 1. The verification script runs the PrizeKit checker in partial mode on the return and drift results before the full kernel replay.
+
+## Period two forces a frequency gap
+
+[The eastern strip proof](research/equality-strips.md) excludes both equality patterns of the alternating-centre estimate. In Lean, any limiting frequency of black bits one site east at white centre ticks must stay at least $1/(29 \cdot 332)$ away from $7/29$ under eventual alternation. A separate Python calculation excludes the wider interval $(13/55,25/103)$. Whether the centre eventually alternates remains open.
 
 ## Cancellation from the single seed
 

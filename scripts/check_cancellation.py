@@ -21,7 +21,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--returns", action="store_true", help="Check the return modules")
     args = parser.parse_args()
-    modules = "Returns Branching Inverse Rank".split() if args.returns else MODULES
+    modules = "Returns Branching Inverse Rank EqualityGraph Drift".split() if args.returns else MODULES
     if subprocess.check_output(["git", "-C", KIT, "rev-parse", "HEAD"], text=True).strip() != PIN:
         raise SystemExit("Unexpected kit revision")
     subprocess.run(["git", "-C", KIT, "diff", "--exit-code", "HEAD", "--", "Check.lean"], check=True)
@@ -29,7 +29,7 @@ def main():
     count = 0
     for module in modules:
         source = Path("Thirty", module+".lean").read_text()
-        ns = "Clip" if module == "ClipCheck" else module
+        ns = {"ClipCheck": "Clip", "Drift": "GateDrift"}.get(module, module)
         heads = ["Thirty."+ns+"."+name for name in re.findall(r"^theorem ([\w.]+)", source, re.M)]
         if not heads:
             raise SystemExit("No public theorems found in "+module)
