@@ -28,7 +28,7 @@ build_module() {
   echo "Checking $1"
   lean -j1 -DwarningAsError=true -o "$out/$1.olean" "$1.lean"
 }
-for part in Scan Cone Suffix Balance Kicks Propagation Rays Width Phase Quartic ReturnFront GateDrift Dispatch Coherent Factorial Mean Clock EdgeBias Radix Repair Cancellation Pivot Loss Dilate Translate Progression DiagonalTest Clip Envelope Structural; do
+for part in Scan Cone Suffix Balance Kicks Propagation Rays Width Phase Quartic ReturnFront GateDrift Dispatch Coherent Factorial Mean Clock EdgeBias Radix Repair Cancellation Pivot Loss Dilate Translate Progression DiagonalTest Half Clip Envelope Structural; do
   build_module "Thirty/$part"
 done
 root=Thirty.Structural

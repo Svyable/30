@@ -18,7 +18,7 @@ The [official Rule30PrizeKit, pinned at 7d3db02c](https://github.com/WolframInst
 
 [The equivalent test](research/diagonal-test.md) · [Paired rows](research/pivot.md) · [Unconditional saving](research/loss.md) · [Exact budget](Thirty/BudgetCheck.lean)
 
-The positive correlation budget satisfies $B(N)=o(N^2)$ **if and only if** every fixed width admits a passing stride at all sufficiently large horizons. A pass uses one signed count at each of a finite list of lags, computed by restarting Rule 30 on cropped rows. The required strides remain open. A proof would settle both P1 and P2.
+The positive correlation budget satisfies $B(N)=o(N^2)$ **if and only if** every fixed width admits a passing stride at all sufficiently large powers of two. A pass uses one signed count at each of a finite list of lags, computed by restarting Rule 30 on cropped rows. The required strides remain open. A proof would settle both P1 and P2.
 
 Lean gives the unconditional bound $B(N)\le N^2-5N\max(0,\lfloor\log_2 N\rfloor-5)$ and the exact value $B(589824)=242407408$. The finite check reaches every width through 70 at that horizon, for all admissible strides.
 

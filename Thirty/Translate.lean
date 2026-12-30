@@ -92,7 +92,7 @@ theorem full (n s : Nat) (lo : n ≤ s) (hi : s < 2*n) :
   unfold f
   omega
 
-private theorem dual (n t l : Nat) (ht : t+n ≤ l) (f : Nat → Int) :
+theorem dual (n t l : Nat) (ht : t+n ≤ l) (f : Nat → Int) :
     (rsum l (fun u => row n t u * f u))^2 ≤ n * rsum l (fun u => f u ^ 2) := by
   rw [trim l t n ht _ (by intro u hu; simp [row, show ¬(t ≤ u ∧ u < t+n) by omega])]
   apply Int.le_trans (cauchy_schwarz _ _)
@@ -110,7 +110,7 @@ private theorem dual (n t l : Nat) (ht : t+n ≤ l) (f : Nat → Int) :
 def load (n m : Nat) (s : Nat → Nat) :=
   rsum m fun i => rsum m fun j => score n (s i) (s j)
 
-private theorem square (m l : Nat) (a : Nat → Nat → Int) :
+theorem square (m l : Nat) (a : Nat → Nat → Int) :
     rsum l (fun u => (rsum m fun i => a i u)^2) =
     rsum m (fun i => rsum m fun j => rsum l fun u => a i u * a j u) := by
   conv => rhs; arg 2; ext i; rw [rsum_comm]

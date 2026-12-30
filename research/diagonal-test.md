@@ -61,3 +61,28 @@ $$
 Adding one observation changes each old positive part by at most one. The [drift bounds](../Thirty/Envelope.lean) give $1000B(N)\le N^2$ throughout $589735\le N\le589913$ and $100B(N)\le N^2$ throughout $587102\le N\le592588$. At $589824$, Lean also proves the diagonal test succeeds for every width through 70 and every admissible stride. All these bounds concern a finite range.
 
 Run `bash scripts/verify.sh` for the full proof. Independently, `python3 experiments/diagonals.py` checks the crop construction directly on small rows, then uses the pairing identity to [search larger widths](../receipts/diagonals.json). These integer diagnostics are outside the proof.
+
+For a separate check after the full build, run `python3 scripts/check_cancellation.py` in the root of the repository with the same pinned kit. This asks PrizeKit's own checker to replay the eleven modules in partial-result mode. The checker validates each named theorem and its axioms. Partial mode leaves the mathematical scope of the statements to the reader.
+
+## Restricting the test to powers of two
+
+[Half.iff_diagonals](../Thirty/Half.lean) proves that the exact same diagonal count test is necessary and sufficient if tested only at $N=2^j$ for all sufficiently large $j$ at each fixed width. A bound at a sparse collection of unrelated lengths would not give the following interpolation.
+
+The finite inequality is
+
+$$
+6a\le n\le N\le 2n,\qquad 1728a^3B(N)\le N^2
+\quad\Longrightarrow\quad aB(n)\le n^2
+$$
+
+for positive integers $a$. The loss in accuracy does not depend on the observation length.
+
+To see this, set $k=\lfloor n/(6a)\rfloor$, so $6ak\le n\le12ak$. Use the $k$ translates of the length-$n$ prefix at offsets $n+i$, $0\le i<k$. For each test position $t$ in $[0,3n)$, select the translates with positive inner product against the length-$n$ prefix starting at $t$. Call the sum of selected inner products $F(t)$.
+
+Replace each selected vector by the corresponding length-$N$ vector, cropped to coordinates below $2n$. At most $i$ signs disappear from the end of the shorter vector. The total error is bounded by $k^2$. The squared norm of the sum of the uncropped longer vectors is at most $kB(N)$, since each row of positive inner products sums to at most $B(N)$. A common crop only decreases this squared norm. Cauchy–Schwarz now gives
+
+$$
+F(t)\le k^2+\sqrt{nkB(N)}\le nk/(3a).
+$$
+
+Indeed, $36a^2B(N)\le nk$ by the hypotheses. Summing over $t$ gives $kB(n)\le n^2k/a$. Applying this at the next power of two proves the transfer. It still leaves the diagonal test at unbounded dyadic horizons open.

@@ -35,9 +35,10 @@ Cancellation.aperiodic Cancellation.joint
 Pivot.transport Pivot.local_selector Pivot.from_crop Pivot.flip Pivot.pair_score Pivot.identity Pivot.remainder Pivot.bound Pivot.vanishes Pivot.converse Pivot.signed_bound Pivot.upper_iff Pivot.across Pivot.defect_iff Pivot.locked Pivot.problem1_iff
 Loss.short_overlap Loss.sparse Loss.matching Loss.of_counts Loss.erosion Loss.logarithmic
 Dilate.select_stride Dilate.every Dilate.often
-Translate.inner Translate.origin Translate.full Translate.translate
+Translate.dual Translate.square Translate.inner Translate.origin Translate.full Translate.translate
 Progression.row_bound Progression.transfer Progression.accuracy Progression.iff_every Progression.iff_often Progression.joint Progression.aperiodic
 DiagonalTest.sound DiagonalTest.complete DiagonalTest.iff_tail DiagonalTest.iff_recurrent DiagonalTest.joint DiagonalTest.aperiodic DiagonalTest.fixed DiagonalTest.of_upper
+Half.transfer Half.iff_powers Half.joint Half.iff_diagonals Half.prizes
 Clip.positive_ok Clip.total_ok
 Envelope.certified Envelope.drift
 scan_spec extend Rays.steps""".split()
