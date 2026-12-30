@@ -11,3 +11,4 @@ public import Thirty.GateDrift
 public import Thirty.Dispatch
 public import Thirty.Coherent
 public import Thirty.Factorial
+public import Thirty.Mean

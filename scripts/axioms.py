@@ -19,6 +19,8 @@ Coherent.shell Coherent.path_iff Coherent.of_problem1 Coherent.shell_iff Coheren
 Balance.boundary Balance.split_of_energy Quartic.split_budget
 Factorial.prefix_bound Factorial.cubic Factorial.overlap Factorial.balance Factorial.divisor
 Factorial.splits Factorial.aperiodic Factorial.time Factorial.of_quartic Factorial.joint
+Mean.dips Mean.select_stride Mean.rare_stride Mean.transfer Mean.balance Mean.splits
+Mean.aperiodic Mean.time Mean.joint
 scan_spec extend Rays.steps""".split()
 root = sys.argv[1]
 if root == "Thirty":
