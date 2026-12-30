@@ -48,8 +48,23 @@ def independent_control():
         n+=1
     return n
 
+def independent_driven_control():
+    # independently check the prescribed alternating-boundary evolution.
+    for pattern in range(128):
+        row={p+1 for p in range(7) if pattern>>p&1}
+        b=0
+        for t in range(13):
+            b|=int(1 in row)<<t
+            wall=(t%2==0)
+            row={x for x in range(1,9+t)
+                 if ((wall if x==1 else x-1 in row)
+                     != ((x in row) or (x+1 in row)))}
+        assert forced_right_trace(pattern,12)==b
+    return 128
+
 def run(tmax, slack):
     controls=independent_control()
+    driven_controls=independent_driven_control()
     row=1
     hist={}
     misses=[]
@@ -68,6 +83,7 @@ def run(tmax, slack):
         row=(row<<2)^((row<<1)|row)
     return {"horizon_t":tmax,"slack":slack,
             "independent_controls":controls,
+            "independent_driven_controls":driven_controls,
             "tested_black_start_times":sum(hist.values())+len(misses),
             "unresolved_in_window":misses,
             "first_forced_black_beyond_width_histogram":hist,
