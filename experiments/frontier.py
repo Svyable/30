@@ -44,6 +44,14 @@ def report(trace, length):
         missing[k] = [j for j in range(m)
                       if len(set(bits[j+(m if j < m//2 else 0)::m])) == 1]
     assert missing == {14: [], 15: []}
+    # Independently count the classes forcing at least k+1 steps.
+    steps = {}
+    for k in (16, 17, 18):
+        d = 2**k
+        steps[k] = sum(len(set(bits[r::d])) == 2 for r in range(d//2, d//2+d))
+    assert steps == {16: 65186, 17: 114850, 18: 98191}
+    minimum = 16*262144 + 4*steps[16] + 2*steps[17] + steps[18]
+    assert minimum == 4782939
     # Start at each class's first input with 15 or more digits.
     last_flip = max(i + 32768*bits[i::32768].index(1-bits[i])
                     for i in range(16384, 16384+32768))
@@ -53,6 +61,7 @@ def report(trace, length):
                 last_twenty=''.join(map(str,end)), first_shorter_occurrence=bits.find(end[1:]),
                 black=bits.count(1), signed_discrepancy=2*bits.count(1)-length,
                 rays_missing_flip=missing, first_complete_15bit_prefix=last_flip+1,
+                classes_exceeding_step_budget=steps, time_floor_per_262144=minimum,
                 aligned=[aligned(trace,k,n,length) for n in (32768,262144,393216)
                          for k in range(1, 9) if n >= 64*k**4])
 

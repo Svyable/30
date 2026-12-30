@@ -45,6 +45,8 @@ The fraction D/(2n) is thus confined asymptotically to [1/5,1/2]. The logarithmi
 
 **Additional alignment.** If every offset is divisible by p and the centre repeats with period p from T, then every vote after T is unanimous. Consequently m(n−T) ≤ 3n. For each p, successful aligned tests at arbitrarily large n for even one fixed k exclude that period. Requiring alignment at p = k for each accuracy k and all sufficiently large n would prove **both** Problems 1 and 2. The existence of these aligned choices is an additional open hypothesis. Balance alone allows an alternating sequence.
 
+[Phase](../Thirty/Phase.lean) connects this same hypothesis to computation time. Suppose n = 2ad for positive a and d. One successful test with m > 6d and shifts divisible by d forces both colours in **every** residue modulo d on [n/2,2n). Indeed, a monochromatic class would force a unanimous vote at a positions, at a cost of at least a m², above the 3mn ceiling. Under the joint hypothesis take k = d for each d. Arbitrarily late intervals then exhibit both colours in every class. Taking d to be any power of two removes the cap in the bit-length bound below. That conclusion is conditional and logarithmic.
+
 The [numerical report](../receipts/frontier.json) uses the first multiple of k in each band. All 20 tested cases pass. In the largest, n = 393216 and k = 8, the total is 102975838642 against a minimum of 102777225216. These are Python diagnostics, separate from the Lean implications.
 
 ## 3. A lower bound applying to infinitely many inputs
@@ -54,6 +56,20 @@ Use the kit's deterministic one-tape machine reading binary digits least signifi
 At k = 15 the first prefix showing both colours in **every** eligible class has length **588646**. By 524288 observations all classes except 31589 already have both colours. In that last class the first 17 terms are black, then input 588645 is white. This proves both sufficiency and minimality of the observation count for this particular test.
 
 For every n ≥ 1, a correct machine needs at least **min(⌊log₂ n⌋ + 2, 16)** steps. In particular every n ≥ 16384 requires at least 16 steps with no exceptions. For shorter inputs the witnesses in the 15-bit classes also agree on the required shorter prefixes.
+
+### Bounds on blocks of consecutive inputs
+
+[Cost](../Thirty/Cost.lean) uses partially covered residue families as well. These bounds hold unconditionally for **every** interval with the indicated length and minimum start B.
+
+| Step threshold | Interval length | Minimum B | Inputs needing at least this many steps |
+|---|---:|---:|---:|
+| 17 | 65,536 | 32,768 | ≥ 65,186 |
+| 18 | 131,072 | 65,536 | ≥ 114,850 |
+| 19 | 262,144 | 131,072 | ≥ 98,191 |
+
+Each residue at depth k with a witnessed disagreement forces at least k+1 steps on all eligible inputs in that class. A bit mask records disagreements between the newest representative and each older eligible representative. Lean checks a byte-count table, proves the count correct by splitting a bit vector in half, and shows that rotating the interval does not change this lower bound.
+
+Every block of 262,144 inputs starting at B ≥ 131,072 therefore needs at least **4,782,939 total steps**, averaging more than 18.24 per input. Start with 16 steps per input. Add one for each input forced to reach step 17 in each of four consecutive quarters, step 18 in each half, and step 19 in the full block. The result remains a constant lower bound on the average.
 
 This extends the residue method in `Rule30Problem3Bounds` and G.P.J.W. Quint and Gemini's [window verification through k = 10](https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261031-781b70). The bound is capped at a constant. It leaves open the existence of a sublinear algorithm.
 

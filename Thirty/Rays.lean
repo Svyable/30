@@ -39,7 +39,7 @@ private theorem locality (M : Machine) (m n k : Nat)
       · intro j hj
         simp only [tape j hj]
 
-private theorem same_answer {M : Machine} {T : Nat → Nat} (ok : Computes M center T)
+theorem same_answer {M : Machine} {T : Nat → Nat} (ok : Computes M center T)
     {m n k : Nat} (hm : 2^(k-1) ≤ m) (hn : 2^(k-1) ≤ n)
     (h : m % 2^k = n % 2^k) (fast : T n ≤ k) : center m = center n := by
   have same : ∀ j : Int, j < k → (M.init m).tape j = (M.init n).tape j := by

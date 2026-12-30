@@ -11,6 +11,12 @@
     "15": []
   },
   "first_complete_15bit_prefix": 588646,
+  "classes_exceeding_step_budget": {
+    "16": 65186,
+    "17": 114850,
+    "18": 98191
+  },
+  "time_floor_per_262144": 4782939,
   "aligned": [
     {
       "k": 1,

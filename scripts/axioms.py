@@ -9,11 +9,13 @@ Propagation.bands Propagation.cofinal_71_over_60
 Balance.problem2_iff_sparse_mismatches Balance.problem2_iff_greedy_extensions
 Balance.discrepancy_of_certificate Balance.transient_of_aligned
 Balance.problem1_of_cofinal_aligned Balance.both_of_aligned
+Balance.split_of_aligned Balance.late_splits Balance.time_of_aligned
 scan_spec extend Rays.steps""".split()
 root = sys.argv[1]
 if root == "Thirty":
     heads += """Checkpoints.swept terminal_mask prefix_lower prefix_attained
-                transient_add_period_ge dyadic_optimum Rays.exact_coverage Rays.sixteen Rays.pointwise""".split()
+                transient_add_period_ge dyadic_optimum Rays.exact_coverage Rays.sixteen Rays.pointwise
+                Cost.block Cost.wt_spec Cost.counts Cost.total_time""".split()
 elif root != "Thirty.Structural":
     raise SystemExit("Unexpected root")
 audit = f"import {root}\n" + "".join(f"#print axioms Thirty.{name}\n" for name in heads)

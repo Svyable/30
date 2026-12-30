@@ -26,7 +26,7 @@ build_module() {
   echo "Checking $1"
   lean -j1 -DwarningAsError=true -o "$out/$1.olean" "$1.lean"
 }
-for part in Scan Cone Suffix Balance Kicks Propagation Rays Width Structural; do
+for part in Scan Cone Suffix Balance Kicks Propagation Rays Width Phase Structural; do
   build_module "Thirty/$part"
 done
 root=Thirty.Structural
@@ -38,7 +38,7 @@ if [[ "$mode" == full ]]; then
   seq 0 7 | xargs -P 2 -n 1 bash -c '
     echo "Checking Part$0"
     lean -j1 -DwarningAsError=true -o "$out/Thirty/Part$0.olean" "Thirty/Part$0.lean"'
-  for part in Stitch Optimal Residue; do
+  for part in Stitch Optimal Residue Cost; do
     build_module "Thirty/$part"
   done
   build_module Thirty
