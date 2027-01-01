@@ -181,24 +181,24 @@ theorem primitive_drift_excludes_prefix {x : Int → Bool} {n L d : Nat}
       exact (by decide : ¬ (2:Nat) ∣ 1) hh
     have hn2I : (2 : Int) ∣ (n : Int) := by
       obtain ⟨q,hq⟩ := Nat.dvd_of_mod_eq_zero hn0
-      refine ⟨(q : Int), ?_⟩
-      rw [← Int.natCast_mul]
-      exact congrArg (fun z : Nat => (z : Int)) hq
+      exact ⟨(q : Int), by omega⟩
     have hc : ∀ p : Int, x p = if p%2=0 then x 0 else !(x 0) := by
       intro p
       obtain ⟨j,hj,he⟩ := primitive_integer_cover hn hg p
       have he2 := congrArg (fun z : Int => z%2) he
       rw [Int.emod_emod_of_dvd _ hn2I, Int.emod_emod_of_dvd _ hn2I] at he2
       have hpar : p%2 = ((j%2 : Nat) : Int) := by
-        rw [he2, ← Int.natCast_emod, Nat.mul_mod, hd1, Nat.mul_one, Nat.mod_mod]
+        rw [he2]
+        change ((j*d : Nat) : Int) % ((2 : Nat) : Int) = ((j%2 : Nat) : Int)
+        rw [← Int.natCast_emod, Nat.mul_mod, hd1, Nat.mul_one, Nat.mod_mod]
       have htime : j*L%2=j%2 := by
         rw [Nat.mul_mod, hL1, Nat.mul_one, Nat.mod_mod]
       rw [hrow p _ he, hs j (by omega), alt, htime]
       by_cases hj0 : j%2=0
       · have hp0 : p%2=0 := by omega
-        simp only [hj0,hp0,if_true]
+        simp only [hj0,hp0,ite_true]
       · have hp0 : p%2≠0 := by omega
-        simp only [hj0,hp0,if_false]
+        simp only [hj0,hp0,ite_false]
     have hfirst : evol x 1 0 = x 0 := by
       change rule (x (-1)) (x 0) (x 1) = x 0
       rw [hc (-1), hc 1]
@@ -239,6 +239,7 @@ def sevenRow (p : Int) : Bool := decide (p%7=1 ∨ p%7=4 ∨ p%7=5)
 theorem seven_row_periodic : RingRow sevenRow 7 := by
   intro p q h
   unfold sevenRow
+  change p % (7 : Int) = q % (7 : Int) at h
   rw [h]
 
 theorem seven_cycle_at_residues :

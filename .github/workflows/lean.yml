@@ -13,15 +13,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 79768f3e9fa429b83728dc2590fa6fc44f46e6ea
+          ref: ad15e769832af51501de06a35108a63846d1f8e5
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - name: Exact source pins and Lean install
         run: |
           set -euxo pipefail
-          test "$(git rev-parse HEAD)" = 79768f3e9fa429b83728dc2590fa6fc44f46e6ea
-          test "$(git rev-parse HEAD^)" = ba99043d73ec96729379094e269568e692826837
-          test "$(git hash-object Thirty/PrimitiveDrift.lean)" = e37b56f31a007355d3521df689eae6c0fbb347a1
+          test "$(git rev-parse HEAD)" = ad15e769832af51501de06a35108a63846d1f8e5
+          test "$(git rev-parse HEAD^)" = 79768f3e9fa429b83728dc2590fa6fc44f46e6ea
+          test "$(git rev-parse HEAD^^)" = ba99043d73ec96729379094e269568e692826837
+          test "$(git hash-object Thirty/PrimitiveDrift.lean)" = 3d2884e8bb0c33787651b94c180454ea0637e4e8
           test "$(git hash-object Thirty/Returns.lean)" = 1191533826b0e8d23307b79596b4c5f47327a35d
           test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
           ! grep -En '\b(sorry|admit|native_decide|sorryAx)\b|^[[:space:]]*(axiom|constant|opaque)[[:space:]]' Thirty/PrimitiveDrift.lean
@@ -92,7 +93,7 @@ jobs:
       - name: Exact source unchanged
         run: |
           set -euxo pipefail
-          test "$(git rev-parse HEAD)" = 79768f3e9fa429b83728dc2590fa6fc44f46e6ea
-          test "$(git hash-object Thirty/PrimitiveDrift.lean)" = e37b56f31a007355d3521df689eae6c0fbb347a1
+          test "$(git rev-parse HEAD)" = ad15e769832af51501de06a35108a63846d1f8e5
+          test "$(git hash-object Thirty/PrimitiveDrift.lean)" = 3d2884e8bb0c33787651b94c180454ea0637e4e8
           test "$(git hash-object Thirty/Returns.lean)" = 1191533826b0e8d23307b79596b4c5f47327a35d
           git diff --exit-code
