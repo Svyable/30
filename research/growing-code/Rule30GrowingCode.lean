@@ -21,7 +21,8 @@ a finite-strip exclusion, and not a proof of any prize problem.
 @[expose] public section
 
 namespace Ruliology.CellularAutomata.Rule30GrowingCode
-open Rule30Jen Rule30Prize Rule30DrivenRightCode Rule30TraceEdge Rule30Realization
+open Rule30Jen Rule30Prize Rule30DrivenRightCode Rule30TraceEdge
+open Rule30Realization (evol)
 
 /-- The actual right half is the driven model with the actual center
 as its driver, all the way to column one. -/
@@ -71,10 +72,12 @@ is needed for this implication. -/
 theorem uniform_right_match_forces_center_mismatch (n p : Nat) (hp : 0 < p)
     (he : ∀ u t, t < n + p + 1 → run u (R n) t 0 = run u (R (n + p)) t 0) :
     ∃ t : Nat, n ≤ t ∧ t ≤ 2 * n + p ∧ center (t + p) ≠ center t := by
-  by_contra hn
+  apply Classical.byContradiction
+  intro hn
   have hc : ∀ t < n + p + 1, center (n + p + t) = center (n + t) := by
     intro t ht
-    by_contra hne
+    apply Classical.byContradiction
+    intro hne
     apply hn
     refine ⟨n + t, by omega, by omega, ?_⟩
     rw [show n + t + p = n + p + t by omega]
@@ -99,10 +102,12 @@ driver-free right-half codes inside the growing left-edge horizon. -/
 theorem periodic_center_forces_code_difference (T n p : Nat) (hn : T ≤ n) (hp : 0 < p)
     (hper : ∀ t, T ≤ t → center (t + p) = center t) :
     ∃ i < n + p + 1, code (R n) i ≠ code (R (n + p)) i := by
-  by_contra h
+  apply Classical.byContradiction
+  intro h
   have he : ∀ i < n + p + 1, code (R n) i = code (R (n + p)) i := by
     intro i hi
-    by_contra hne
+    apply Classical.byContradiction
+    intro hne
     exact h ⟨i, hi, hne⟩
   obtain ⟨t, ht, _, hne⟩ := code_match_forces_center_mismatch n p hp he
   exact hne (hper t (by omega))
@@ -129,10 +134,12 @@ theorem periodic_center_protected_prefix_difference (T p D : Nat) (hp : 0 < p)
   intro n hn hmod
   have hnN : N ≤ n := (Nat.le_max_left N T).trans hn
   have hnT : T ≤ n := (Nat.le_max_right N T).trans hn
-  by_contra h
+  apply Classical.byContradiction
+  intro h
   have he : ∀ i < n - D, R (n + p) i = R n i := by
     intro i hi
-    by_contra hne
+    apply Classical.byContradiction
+    intro hne
     exact h ⟨i, hi, hne⟩
   obtain ⟨t, ht, _, hne⟩ := protected_prefix_forces_center_mismatch n p D hp
     (hprotect n hnN hmod) he
