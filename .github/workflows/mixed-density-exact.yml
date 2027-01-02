@@ -103,11 +103,17 @@ jobs:
           python3 - <<'PY'
           import json, os
           from pathlib import Path
-          j=json.loads((Path(os.environ["RUNNER_TEMP"])/"official.json").read_text())
+          raw=(Path(os.environ["RUNNER_TEMP"])/"official.json").read_text()
+          # The pinned checker emits its own deprecation warning before the JSON.
+          # Require one JSON line, last nonempty line, and retain all output in logs.
+          lines=[line for line in raw.splitlines() if line.strip()]
+          records=[line for line in lines if line.lstrip().startswith("{")]
+          assert len(records)==1 and records[0]==lines[-1], raw
+          j=json.loads(records[0])
           assert j["verdict"]=="pass" and j["claim"]=="partial"
           assert j["importsStatements"] and j["replay"]["ok"]
           assert not j["newAxioms"] and not j["verifiedTargets"]
-          assert len(j["headlines"])==4
+          assert len(j["headlines"])==4 and all(h["ok"] and h["typeMatches"] for h in j["headlines"])
           PY
       - name: Exact original source unchanged
         run: |
