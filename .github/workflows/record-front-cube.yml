@@ -1,0 +1,107 @@
+name: Rule30 singleton record-front native proof
+on:
+  pull_request:
+    paths: ['research/record-front/**', '.github/workflows/record-front-cube.yml']
+  push:
+    branches: [main]
+    paths: ['research/record-front/**', '.github/workflows/record-front-cube.yml']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact pinned research source and native Lean 4.35 toolchain
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+          test "$(git hash-object research/record-front/Rule30RecordFrontCube.lean)" = 'da5a1069cc95900f8884e4126aa59fb62544ecd1'
+          test "$(git hash-object research/record-front/check.py)" = 'a74ff7a418fec025c405df0ddbb02b0f98f9b601'
+          ! grep -En '\b(sorry|admit|native_decide|sorryAx|bv_decide|skipKernelTC)\b|^[[:space:]]*(axiom|constant|opaque)[[:space:]]' research/record-front/Rule30RecordFrontCube.lean
+          curl -sSfL https://github.com/leanprover/lean4/releases/download/v4.35.0/lean-4.35.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.35.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Independent exact finite progression controls
+        run: |
+          set -euo pipefail
+          python3 research/record-front/check.py | tee "$RUNNER_TEMP/controls.txt"
+          python3 -O research/record-front/check.py | tee "$RUNNER_TEMP/controls-opt.txt"
+          cmp "$RUNNER_TEMP/controls.txt" "$RUNNER_TEMP/controls-opt.txt"
+          grep -Fx '[1, 3, 4, 6, 7, 9, 15] 400 2480' "$RUNNER_TEMP/controls.txt"
+      - name: Pinned core-only donor closure and warning-fatal native leaf
+        run: |
+          set -euxo pipefail
+          lean --version | grep -F 'version 4.35.0,'
+          kit="$RUNNER_TEMP/Rule30PrizeKit"
+          git clone --quiet https://github.com/WolframInstitute/Rule30PrizeKit.git "$kit"
+          git -C "$kit" checkout --quiet --detach e93d9af5a0137fd6ff9ca3dba40598de3a7c97b4
+          test "$(git -C "$kit" rev-parse HEAD)" = e93d9af5a0137fd6ff9ca3dba40598de3a7c97b4
+          test "$(git -C "$kit" hash-object Check.lean)" = ccb887b28a16d9f0db482c84d3f40ec16cd9dc06
+          cp research/record-front/Rule30RecordFrontCube.lean "$kit/lean/Ruliology/CellularAutomata/Rule30RecordFrontCube.lean"
+          cd "$kit/lean"
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          test "$(git hash-object lakefile.toml)" = 4b37d8bff37808b6295e5e18be3993bc7ef28b83
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30RightRecordMaskOrder.lean)" = ff8c0c25b887d756b85a0cd3c9e1152cdce34002
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30RightPeriods.lean)" = 5fab2b4c5576f6f93cfce7e75bab55e1f3cdeff8
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30Diagonals.lean)" = 585e9fc92468e2e0ba2e90156ffb923db9ee9a32
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30RecordFrontCube.lean)" = da5a1069cc95900f8884e4126aa59fb62544ecd1
+          lake build Ruliology.CellularAutomata.Rule30RecordFrontCube
+          lake env lean -j1 -DwarningAsError=true Ruliology/CellularAutomata/Rule30RecordFrontCube.lean
+          git diff --exit-code
+      - name: Nine public and nine donor standard-only audits
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/Rule30PrizeKit/lean"
+          cat > "$RUNNER_TEMP/RecordFrontAudit.lean" <<'LEAN'
+          module
+          import Ruliology.CellularAutomata.Rule30RecordFrontCube
+          #print axioms Ruliology.CellularAutomata.Rule30RecordFrontCube.recordIndex
+          #print axioms Ruliology.CellularAutomata.Rule30RecordFrontCube.recordIndex_lt
+          #print axioms Ruliology.CellularAutomata.Rule30RecordFrontCube.recordIndex_bound
+          #print axioms Ruliology.CellularAutomata.Rule30RecordFrontCube.ray_fixed_multiple
+          #print axioms Ruliology.CellularAutomata.Rule30RecordFrontCube.ray_flip_multiple
+          #print axioms Ruliology.CellularAutomata.Rule30RecordFrontCube.ray_cube
+          #print axioms Ruliology.CellularAutomata.Rule30RecordFrontCube.template_all_wrong
+          #print axioms Ruliology.CellularAutomata.Rule30RecordFrontCube.positive_record_site
+          #print axioms Ruliology.CellularAutomata.Rule30RecordFrontCube.front_all_wrong
+          #print axioms Ruliology.CellularAutomata.Rule30RightRecordMaskOrder.predecessor
+          #print axioms Ruliology.CellularAutomata.Rule30RightRecordMaskOrder.ray
+          #print axioms Ruliology.CellularAutomata.Rule30RightRecordMaskOrder.ray_flip
+          #print axioms Ruliology.CellularAutomata.Rule30RightRecordMaskOrder.ray_fixed
+          #print axioms Ruliology.CellularAutomata.Rule30RightPeriods.exists_last
+          #print axioms Ruliology.CellularAutomata.Rule30RightPeriods.per_step
+          #print axioms Ruliology.CellularAutomata.Rule30RightPeriods.per_iff_le_last
+          #print axioms Ruliology.CellularAutomata.Rule30RightPeriods.per_bound
+          #print axioms Ruliology.CellularAutomata.Rule30Diagonals.R
+          LEAN
+          lake env lean -DwarningAsError=true "$RUNNER_TEMP/RecordFrontAudit.lean" | tee "$RUNNER_TEMP/audit.log"
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          expected=set(["Ruliology.CellularAutomata.Rule30RecordFrontCube.recordIndex","Ruliology.CellularAutomata.Rule30RecordFrontCube.recordIndex_lt","Ruliology.CellularAutomata.Rule30RecordFrontCube.recordIndex_bound","Ruliology.CellularAutomata.Rule30RecordFrontCube.ray_fixed_multiple","Ruliology.CellularAutomata.Rule30RecordFrontCube.ray_flip_multiple","Ruliology.CellularAutomata.Rule30RecordFrontCube.ray_cube","Ruliology.CellularAutomata.Rule30RecordFrontCube.template_all_wrong","Ruliology.CellularAutomata.Rule30RecordFrontCube.positive_record_site","Ruliology.CellularAutomata.Rule30RecordFrontCube.front_all_wrong","Ruliology.CellularAutomata.Rule30RightRecordMaskOrder.predecessor","Ruliology.CellularAutomata.Rule30RightRecordMaskOrder.ray","Ruliology.CellularAutomata.Rule30RightRecordMaskOrder.ray_flip","Ruliology.CellularAutomata.Rule30RightRecordMaskOrder.ray_fixed","Ruliology.CellularAutomata.Rule30RightPeriods.exists_last","Ruliology.CellularAutomata.Rule30RightPeriods.per_step","Ruliology.CellularAutomata.Rule30RightPeriods.per_iff_le_last","Ruliology.CellularAutomata.Rule30RightPeriods.per_bound","Ruliology.CellularAutomata.Rule30Diagonals.R"])
+          rows=re.findall(r"'([\w.]+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", (Path(os.environ["RUNNER_TEMP"])/"audit.log").read_text())
+          assert len(rows)==18 and {n for n,_ in rows}==expected,rows
+          assert all({a.strip() for a in axs.split(",") if a.strip()}<={"propext","Classical.choice","Quot.sound"} for _,axs in rows),rows
+          print("18 named standard-only audits")
+          PY
+      - name: Independent fresh kernel replay
+        run: |
+          cd "$RUNNER_TEMP/Rule30PrizeKit/lean"
+          lake env leanchecker --fresh -v Ruliology.CellularAutomata.Rule30RecordFrontCube
+      - name: Final immutable source pins
+        run: |
+          set -euxo pipefail
+          test "$(git hash-object research/record-front/Rule30RecordFrontCube.lean)" = da5a1069cc95900f8884e4126aa59fb62544ecd1
+          test "$(git hash-object research/record-front/check.py)" = a74ff7a418fec025c405df0ddbb02b0f98f9b601
+          test "$(git hash-object research/record-front/README.md)" = e23621fe82c79e35a1d9da48eb74753758e75f13
+          test "$(git -C "$RUNNER_TEMP/Rule30PrizeKit" hash-object lean/Ruliology/CellularAutomata/Rule30RecordFrontCube.lean)" = da5a1069cc95900f8884e4126aa59fb62544ecd1
+          git -C "$RUNNER_TEMP/Rule30PrizeKit" diff --exit-code
+          git diff --exit-code
