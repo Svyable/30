@@ -47,9 +47,16 @@ private theorem full_block (m : Nat) (hm : m % 2 = 0) (r : Nat)
       unfold c
       rw [lam_eq (m := m) (by omega) (by omega)]
       simp [hm]
-    rw [show 2^m-1+(r+1) = (2^m-1+r)+1 by omega, prefixCount,
-      ih (by omega), hblack]
-    omega
+    calc
+      prefixCount c (2^m-1+(r+1)) =
+          prefixCount c ((2^m-1+r)+1) := by
+            rw [show 2^m-1+(r+1) = (2^m-1+r)+1 by omega]
+      _ = prefixCount c (2^m-1+r) + 1 := by
+        change prefixCount c (2^m-1+r) + (if c (2^m-1+r) then 1 else 0) = _
+        simp [hblack]
+      _ = (prefixCount c (2^m-1)+r) + 1 :=
+        congrArg (fun x : Nat => x + 1) (ih (by omega))
+      _ = prefixCount c (2^m-1)+(r+1) := Nat.add_assoc _ _ _
 
 /-- The odd-indexed dyadic blocks start at an odd tick, then alternate. -/
 private theorem half_block (m : Nat) (hm : m % 2 = 1) (r : Nat)
