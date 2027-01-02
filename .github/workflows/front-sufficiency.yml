@@ -1,0 +1,109 @@
+name: Rule30 finite-front sufficiency native proof
+on:
+  pull_request:
+    paths: ['research/front-sufficiency/**', '.github/workflows/front-sufficiency.yml']
+  push:
+    branches: [main]
+    paths: ['research/front-sufficiency/**', '.github/workflows/front-sufficiency.yml']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact pinned research leaves and toolchain
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+          test "$(git hash-object 'research/front-sufficiency/Rule30FrontSufficiency.lean')" = 'be6e9604c754bbf13aa8476f0f23b084bbc17823'
+          test "$(git hash-object 'research/front-sufficiency/check.py')" = '010138938fd0320e881d36ff14acb5d780b96df3'
+          test "$(git hash-object 'research/front-sufficiency/README.md')" = '88000d44e33efdc9dffdeb355b53226d8f665598'
+          test "$(git hash-object research/record-front/Rule30RecordFrontCube.lean)" = 'da5a1069cc95900f8884e4126aa59fb62544ecd1'
+          ! grep -En '\b(sorry|admit|native_decide|sorryAx|bv_decide|skipKernelTC)\b|^[[:space:]]*(axiom|constant|opaque)[[:space:]]' research/front-sufficiency/Rule30FrontSufficiency.lean
+          curl -sSfL https://github.com/leanprover/lean4/releases/download/v4.35.0/lean-4.35.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.35.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Independent finite prefix and realization controls
+        run: |
+          set -euo pipefail
+          python3 research/front-sufficiency/check.py | tee "$RUNNER_TEMP/front.txt"
+          python3 -O research/front-sufficiency/check.py | tee "$RUNNER_TEMP/front-opt.txt"
+          cmp "$RUNNER_TEMP/front.txt" "$RUNNER_TEMP/front-opt.txt"
+          grep -Fx '13770 8330' "$RUNNER_TEMP/front.txt"
+      - name: Pinned core-only donor closure and warning-fatal actual client
+        run: |
+          set -euxo pipefail
+          lean --version | grep -F 'version 4.35.0,'
+          kit="$RUNNER_TEMP/Rule30PrizeKit"
+          git clone --quiet https://github.com/WolframInstitute/Rule30PrizeKit.git "$kit"
+          git -C "$kit" checkout --quiet --detach e93d9af5a0137fd6ff9ca3dba40598de3a7c97b4
+          test "$(git -C "$kit" rev-parse HEAD)" = e93d9af5a0137fd6ff9ca3dba40598de3a7c97b4
+          cp research/record-front/Rule30RecordFrontCube.lean "$kit/lean/Ruliology/CellularAutomata/Rule30RecordFrontCube.lean"
+          cp research/front-sufficiency/Rule30FrontSufficiency.lean "$kit/lean/Ruliology/CellularAutomata/Rule30FrontSufficiency.lean"
+          cd "$kit/lean"
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          test "$(git hash-object lakefile.toml)" = 4b37d8bff37808b6295e5e18be3993bc7ef28b83
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30Realization.lean)" = 99b8b2d957f946961d2d04ff8c12fd207ba54b14
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30LightCone.lean)" = 7cb277c1ae43548894c0f95490415ac66add9f2e
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30RightRecordMaskOrder.lean)" = ff8c0c25b887d756b85a0cd3c9e1152cdce34002
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30RightPeriods.lean)" = 5fab2b4c5576f6f93cfce7e75bab55e1f3cdeff8
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30Diagonals.lean)" = 585e9fc92468e2e0ba2e90156ffb923db9ee9a32
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30RecordFrontCube.lean)" = da5a1069cc95900f8884e4126aa59fb62544ecd1
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30FrontSufficiency.lean)" = be6e9604c754bbf13aa8476f0f23b084bbc17823
+          lake build Ruliology.CellularAutomata.Rule30FrontSufficiency
+          lake env lean -j1 -DwarningAsError=true Ruliology/CellularAutomata/Rule30RecordFrontCube.lean
+          lake env lean -j1 -DwarningAsError=true Ruliology/CellularAutomata/Rule30FrontSufficiency.lean
+          git diff --exit-code
+      - name: Exact eleven named standard-only checks
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/Rule30PrizeKit/lean"
+          cat > "$RUNNER_TEMP/FrontAudit.lean" <<'LEAN'
+          module
+          import Ruliology.CellularAutomata.Rule30FrontSufficiency
+          #print axioms Ruliology.CellularAutomata.Rule30FrontSufficiency.one_ray_forces_leftmost
+          #print axioms Ruliology.CellularAutomata.Rule30FrontSufficiency.front_prefix_iff
+          #print axioms Ruliology.CellularAutomata.Rule30FrontSufficiency.finite_front_not_center_certificate
+          #print axioms Ruliology.CellularAutomata.Rule30FrontSufficiency.record_cube_not_center_certificate
+          #print axioms Ruliology.CellularAutomata.Rule30Realization.seed_perturbation
+          #print axioms Ruliology.CellularAutomata.Rule30Realization.evol_seed
+          #print axioms Ruliology.CellularAutomata.Rule30LightCone.evol_window
+          #print axioms Ruliology.CellularAutomata.Rule30LightCone.evol_flip_leftmost
+          #print axioms Ruliology.CellularAutomata.Rule30LightCone.bool_eq_not_false
+          #print axioms Ruliology.CellularAutomata.Rule30RecordFrontCube.recordIndex_bound
+          #print axioms Ruliology.CellularAutomata.Rule30RecordFrontCube.ray_cube
+          LEAN
+          lake env lean -DwarningAsError=true "$RUNNER_TEMP/FrontAudit.lean" | tee "$RUNNER_TEMP/audit.log"
+          python3 - <<'PY'
+          import os,re
+          from pathlib import Path
+          expected=set(["Ruliology.CellularAutomata.Rule30FrontSufficiency.one_ray_forces_leftmost","Ruliology.CellularAutomata.Rule30FrontSufficiency.front_prefix_iff","Ruliology.CellularAutomata.Rule30FrontSufficiency.finite_front_not_center_certificate","Ruliology.CellularAutomata.Rule30FrontSufficiency.record_cube_not_center_certificate","Ruliology.CellularAutomata.Rule30Realization.seed_perturbation","Ruliology.CellularAutomata.Rule30Realization.evol_seed","Ruliology.CellularAutomata.Rule30LightCone.evol_window","Ruliology.CellularAutomata.Rule30LightCone.evol_flip_leftmost","Ruliology.CellularAutomata.Rule30LightCone.bool_eq_not_false","Ruliology.CellularAutomata.Rule30RecordFrontCube.recordIndex_bound","Ruliology.CellularAutomata.Rule30RecordFrontCube.ray_cube"])
+          rows=re.findall(r"'([\w.]+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", (Path(os.environ['RUNNER_TEMP'])/'audit.log').read_text())
+          if len(rows)!=len(expected) or {n for n,_ in rows}!=expected: raise SystemExit(rows)
+          if any({a.strip() for a in axs.split(',') if a.strip()}-{'propext','Classical.choice','Quot.sound'} for _,axs in rows): raise SystemExit(rows)
+          print("11 named standard-only audits")
+          PY
+      - name: Independent fresh client and donor replay
+        run: |
+          cd "$RUNNER_TEMP/Rule30PrizeKit/lean"
+          lake env leanchecker --fresh -v Ruliology.CellularAutomata.Rule30RecordFrontCube
+          lake env leanchecker --fresh -v Ruliology.CellularAutomata.Rule30FrontSufficiency
+      - name: Final source pins
+        run: |
+          set -euxo pipefail
+          test "$(git hash-object 'research/front-sufficiency/Rule30FrontSufficiency.lean')" = 'be6e9604c754bbf13aa8476f0f23b084bbc17823'
+          test "$(git hash-object 'research/front-sufficiency/check.py')" = '010138938fd0320e881d36ff14acb5d780b96df3'
+          test "$(git hash-object 'research/front-sufficiency/README.md')" = '88000d44e33efdc9dffdeb355b53226d8f665598'
+          test "$(git hash-object research/record-front/Rule30RecordFrontCube.lean)" = da5a1069cc95900f8884e4126aa59fb62544ecd1
+          test "$(git -C "$RUNNER_TEMP/Rule30PrizeKit" hash-object lean/Ruliology/CellularAutomata/Rule30FrontSufficiency.lean)" = be6e9604c754bbf13aa8476f0f23b084bbc17823
+          git -C "$RUNNER_TEMP/Rule30PrizeKit" diff --exit-code
+          git diff --exit-code
