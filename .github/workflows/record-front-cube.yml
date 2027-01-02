@@ -101,7 +101,7 @@ jobs:
           set -euxo pipefail
           test "$(git hash-object research/record-front/Rule30RecordFrontCube.lean)" = da5a1069cc95900f8884e4126aa59fb62544ecd1
           test "$(git hash-object research/record-front/check.py)" = a74ff7a418fec025c405df0ddbb02b0f98f9b601
-          test "$(git hash-object research/record-front/README.md)" = e23621fe82c79e35a1d9da48eb74753758e75f13
+          test "$(git hash-object research/record-front/README.md)" = 8f2dbd31adde62a947ee549f72b28135d31628d0
           test "$(git -C "$RUNNER_TEMP/Rule30PrizeKit" hash-object lean/Ruliology/CellularAutomata/Rule30RecordFrontCube.lean)" = da5a1069cc95900f8884e4126aa59fb62544ecd1
           git -C "$RUNNER_TEMP/Rule30PrizeKit" diff --exit-code
           git diff --exit-code
