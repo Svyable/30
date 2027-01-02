@@ -24,6 +24,10 @@ P1 requires a mismatch at arbitrarily late times for every p>0. We investigate a
 
 The immediate experiments will use two independent implementations of the actual single-seed automaton. A finite test can exclude specific eventual periods or expose failure of a proposed uniform intermediate estimate; it cannot solve the infinite conjectures.
 
+## Verified research (not prize solutions)
+
+- [Singleton right-record-front cube](research/record-front/README.md): every finite target pattern occurs simultaneously along selected moving-front record rays on an odd-times-dyadic stride. The exact native proof obstructs uniformly bounded-defect common-period moving-front templates at positive east sites. **It does not resolve the fixed center or any prize.**
+
 ## Scope and verification
 
 - Read the [official equivalent-form catalog](https://github.com/WolframInstitute/Rule30PrizeKit/blob/7d3db02c24801be01b618a0d6514f565cda2dee4/equivalents/CATALOG.md) before proposing a mathematical result. Preserve attribution. Do not repackage a known equivalence as a discovery.
