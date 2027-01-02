@@ -132,8 +132,8 @@ theorem periodic_center_protected_prefix_difference (T p D : Nat) (hp : 0 < p)
   obtain ⟨Q, K, N, hQ, hprotect⟩ := tail_protection D (p + 1) hD
   refine ⟨Q, K, max N T, hQ, ?_⟩
   intro n hn hmod
-  have hnN : N ≤ n := (Nat.le_max_left N T).trans hn
-  have hnT : T ≤ n := (Nat.le_max_right N T).trans hn
+  have hnN : N ≤ n := Nat.le_trans (Nat.le_max_left N T) hn
+  have hnT : T ≤ n := Nat.le_trans (Nat.le_max_right N T) hn
   apply Classical.byContradiction
   intro h
   have he : ∀ i < n - D, R (n + p) i = R n i := by
@@ -197,7 +197,6 @@ theorem checkerboard_fixed : ∀ t p, evol checkerboard t p = checkerboard p := 
 theorem checkerboard_no_left_bound (B : Nat) :
     ∃ p : Int, p < -(B : Int) ∧ checkerboard p = true := by
   refine ⟨-((2 * B + 1 : Nat) : Int), by omega, ?_⟩
-  have h : (-((2 * B + 1 : Nat) : Int)) % 2 = 1 := by omega
-  simp [checkerboard, h]
+  simp [checkerboard]
 
 end Ruliology.CellularAutomata.Rule30GrowingCode
