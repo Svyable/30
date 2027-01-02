@@ -1,0 +1,120 @@
+name: Exact Rule30 singleton growing-code obstruction
+on:
+  push:
+    branches: [research/growing-code-exact-gate]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Exact pinned research source and native Lean 4.35 toolchain
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+          test "$(git rev-parse HEAD^)" = '150e6e39f18d8f16d768881b03f3f842f703e1cd'
+          test "$(git rev-parse HEAD^^)" = '03584b69ddb2421586553f215c8c18eb5c23d1b1'
+          test "$(git rev-parse HEAD^^^)" = '3310d4ea50957961431acd3974c563a795903e80'
+          test "$(git hash-object research/growing-code/Rule30GrowingCode.lean)" = 'b43999b2a5802419c46fcc9539b98f6f16871986'
+          test "$(git hash-object research/growing-code/check.py)" = '9570d1045334eb84367765b439d08b4c26e40d07'
+          ! grep -En '\b(sorry|admit|native_decide|sorryAx|bv_decide|skipKernelTC)\b|^[[:space:]]*(axiom|constant|opaque)[[:space:]]' research/growing-code/Rule30GrowingCode.lean
+          curl -sSfL https://github.com/leanprover/lean4/releases/download/v4.35.0/lean-4.35.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.35.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Independent exact packed-bit correspondence and code controls
+        run: |
+          set -euo pipefail
+          python3 research/growing-code/check.py | tee "$RUNNER_TEMP/controls.txt"
+          python3 -O research/growing-code/check.py | tee "$RUNNER_TEMP/controls-opt.txt"
+          cmp "$RUNNER_TEMP/controls.txt" "$RUNNER_TEMP/controls-opt.txt"
+          grep -Fx '9632 0 28 10816' "$RUNNER_TEMP/controls.txt"
+      - name: Pinned core-only donor closure and warning-fatal native leaf
+        run: |
+          set -euxo pipefail
+          lean --version | grep -F 'version 4.35.0,'
+          kit="$RUNNER_TEMP/Rule30PrizeKit"
+          git clone --quiet https://github.com/WolframInstitute/Rule30PrizeKit.git "$kit"
+          git -C "$kit" checkout --quiet --detach e93d9af5a0137fd6ff9ca3dba40598de3a7c97b4
+          test "$(git -C "$kit" rev-parse HEAD)" = e93d9af5a0137fd6ff9ca3dba40598de3a7c97b4
+          test "$(git -C "$kit" hash-object Check.lean)" = ccb887b28a16d9f0db482c84d3f40ec16cd9dc06
+          cp research/growing-code/Rule30GrowingCode.lean "$kit/lean/Ruliology/CellularAutomata/Rule30GrowingCode.lean"
+          cd "$kit/lean"
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          test "$(git hash-object lakefile.toml)" = 4b37d8bff37808b6295e5e18be3993bc7ef28b83
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30DrivenRightCode.lean)" = 754884e7f7a1d2045ee94a29809ad25b6ec3a645
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30TraceEdge.lean)" = c38a48e7e8898c8fa7a6dad9385208cc68af79bc
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30Realization.lean)" = 99b8b2d957f946961d2d04ff8c12fd207ba54b14
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30Prize.lean)" = 2fbd9264f069f94f09c791516c9d1f7b78274dea
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30Jen.lean)" = 3d5f359bfa97882d2647e8a8e2f96771bfce53e6
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30LeftAntiPeriod.lean)" = c1d97239dd09ddcf6fadffc5ea52cc4d144b1c08
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30LeftUnbounded.lean)" = 849820ee2124fde68afa9fab1e40906ba64dbec3
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30WhiteSpacing.lean)" = 940e8f981d62d398206e9428409ee67ef86aefda
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30FiniteConfigs.lean)" = 59836efcbdc882f846ab78c0c361ba6dbbd3a72e
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30GrowingCode.lean)" = b43999b2a5802419c46fcc9539b98f6f16871986
+          lake build Ruliology.CellularAutomata.Rule30GrowingCode
+          lake env lean -j1 -DwarningAsError=true Ruliology/CellularAutomata/Rule30GrowingCode.lean
+          git diff --exit-code
+      - name: Eleven public and thirteen donor standard-only audits
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/Rule30PrizeKit/lean"
+          cat > "$RUNNER_TEMP/GrowingCodeAudit.lean" <<'LEAN'
+          module
+          import Ruliology.CellularAutomata.Rule30GrowingCode
+          #print axioms Ruliology.CellularAutomata.Rule30GrowingCode.actual_run
+          #print axioms Ruliology.CellularAutomata.Rule30GrowingCode.uniform_right_match_forces_center_mismatch
+          #print axioms Ruliology.CellularAutomata.Rule30GrowingCode.code_match_forces_center_mismatch
+          #print axioms Ruliology.CellularAutomata.Rule30GrowingCode.periodic_center_forces_code_difference
+          #print axioms Ruliology.CellularAutomata.Rule30GrowingCode.protected_prefix_forces_center_mismatch
+          #print axioms Ruliology.CellularAutomata.Rule30GrowingCode.periodic_center_protected_prefix_difference
+          #print axioms Ruliology.CellularAutomata.Rule30GrowingCode.congruence_class_cofinal
+          #print axioms Ruliology.CellularAutomata.Rule30GrowingCode.periodic_center_cofinal_prefix_difference
+          #print axioms Ruliology.CellularAutomata.Rule30GrowingCode.checkerboard
+          #print axioms Ruliology.CellularAutomata.Rule30GrowingCode.checkerboard_fixed
+          #print axioms Ruliology.CellularAutomata.Rule30GrowingCode.checkerboard_no_left_bound
+          #print axioms Ruliology.CellularAutomata.Rule30Jen.cell
+          #print axioms Ruliology.CellularAutomata.Rule30Jen.rule
+          #print axioms Ruliology.CellularAutomata.Rule30Prize.center
+          #print axioms Ruliology.CellularAutomata.Rule30DrivenRightCode.R
+          #print axioms Ruliology.CellularAutomata.Rule30DrivenRightCode.run
+          #print axioms Ruliology.CellularAutomata.Rule30DrivenRightCode.step
+          #print axioms Ruliology.CellularAutomata.Rule30DrivenRightCode.code
+          #print axioms Ruliology.CellularAutomata.Rule30DrivenRightCode.output_eq_of_code
+          #print axioms Ruliology.CellularAutomata.Rule30DrivenRightCode.run_early
+          #print axioms Ruliology.CellularAutomata.Rule30DrivenRightCode.Protected
+          #print axioms Ruliology.CellularAutomata.Rule30DrivenRightCode.tail_protection
+          #print axioms Ruliology.CellularAutomata.Rule30TraceEdge.exists_center_or_col_one_ne_within_horizon
+          #print axioms Ruliology.CellularAutomata.Rule30Realization.evol
+          LEAN
+          lake env lean -DwarningAsError=true "$RUNNER_TEMP/GrowingCodeAudit.lean" | tee "$RUNNER_TEMP/audit.log"
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          expected=set(["Ruliology.CellularAutomata.Rule30GrowingCode.actual_run","Ruliology.CellularAutomata.Rule30GrowingCode.uniform_right_match_forces_center_mismatch","Ruliology.CellularAutomata.Rule30GrowingCode.code_match_forces_center_mismatch","Ruliology.CellularAutomata.Rule30GrowingCode.periodic_center_forces_code_difference","Ruliology.CellularAutomata.Rule30GrowingCode.protected_prefix_forces_center_mismatch","Ruliology.CellularAutomata.Rule30GrowingCode.periodic_center_protected_prefix_difference","Ruliology.CellularAutomata.Rule30GrowingCode.congruence_class_cofinal","Ruliology.CellularAutomata.Rule30GrowingCode.periodic_center_cofinal_prefix_difference","Ruliology.CellularAutomata.Rule30GrowingCode.checkerboard","Ruliology.CellularAutomata.Rule30GrowingCode.checkerboard_fixed","Ruliology.CellularAutomata.Rule30GrowingCode.checkerboard_no_left_bound","Ruliology.CellularAutomata.Rule30Jen.cell","Ruliology.CellularAutomata.Rule30Jen.rule","Ruliology.CellularAutomata.Rule30Prize.center","Ruliology.CellularAutomata.Rule30DrivenRightCode.R","Ruliology.CellularAutomata.Rule30DrivenRightCode.run","Ruliology.CellularAutomata.Rule30DrivenRightCode.step","Ruliology.CellularAutomata.Rule30DrivenRightCode.code","Ruliology.CellularAutomata.Rule30DrivenRightCode.output_eq_of_code","Ruliology.CellularAutomata.Rule30DrivenRightCode.run_early","Ruliology.CellularAutomata.Rule30DrivenRightCode.Protected","Ruliology.CellularAutomata.Rule30DrivenRightCode.tail_protection","Ruliology.CellularAutomata.Rule30TraceEdge.exists_center_or_col_one_ne_within_horizon","Ruliology.CellularAutomata.Rule30Realization.evol"])
+          rows=re.findall(r"'([\w.]+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", (Path(os.environ["RUNNER_TEMP"])/"audit.log").read_text())
+          assert len(rows)==24 and {n for n,_ in rows}==expected,rows
+          assert all({a.strip() for a in axs.split(",") if a.strip()}<={"propext","Classical.choice","Quot.sound"} for _,axs in rows),rows
+          print("24 named standard-only audits")
+          PY
+      - name: Independent fresh kernel replay
+        run: |
+          cd "$RUNNER_TEMP/Rule30PrizeKit/lean"
+          lake env leanchecker --fresh -v Ruliology.CellularAutomata.Rule30GrowingCode
+      - name: Final immutable source pins
+        run: |
+          set -euxo pipefail
+          test "$(git hash-object research/growing-code/Rule30GrowingCode.lean)" = b43999b2a5802419c46fcc9539b98f6f16871986
+          test "$(git hash-object research/growing-code/check.py)" = 9570d1045334eb84367765b439d08b4c26e40d07
+          test "$(git hash-object research/growing-code/README.md)" = d6fe546f27ef899f7f67e945b2a035f1fb94fdba
+          test "$(git -C "$RUNNER_TEMP/Rule30PrizeKit" hash-object lean/Ruliology/CellularAutomata/Rule30GrowingCode.lean)" = b43999b2a5802419c46fcc9539b98f6f16871986
+          git -C "$RUNNER_TEMP/Rule30PrizeKit" diff --exit-code
+          git diff --exit-code
