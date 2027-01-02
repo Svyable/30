@@ -1,0 +1,127 @@
+name: Exact reviewed Kit 987 mixed-density certificate
+on:
+  push:
+    branches: [research/kit987-review-exact-gate]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact review source and native Lean 4.35 toolchain
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+          test "$(git rev-parse HEAD^)" = '81925ac2160e616c14d7bb0113fe5251537dd75e'
+          test "$(git rev-parse HEAD^^)" = '4dad85615f97890a74a11860360314de2f61d01d'
+          # Candidate fork merge 8965a443182a9c1909e22e9560863a806f9aa126; its exact leaf is the following blob.
+          test "$(git hash-object research/kit987/Rule30MixedDensity.lean)" = 'ca6dc1c9ca808696ddbec48942b79d0d656ec1c2'
+          test "$(git hash-object research/kit987/check.py)" = '012b34fcb92b44021a38226b9a2ae4df593a3286'
+          ! grep -En '\b(sorry|admit|native_decide|sorryAx|bv_decide|skipKernelTC)\b|^[[:space:]]*(axiom|constant|opaque)[[:space:]]' research/kit987/Rule30MixedDensity.lean
+          curl -sSfL https://github.com/leanprover/lean4/releases/download/v4.35.0/lean-4.35.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.35.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Exact independent prefix and mixed-center controls
+        run: |
+          set -euo pipefail
+          python3 research/kit987/check.py | tee "$RUNNER_TEMP/controls.txt"
+          python3 -O research/kit987/check.py | tee "$RUNNER_TEMP/controls-opt.txt"
+          cmp "$RUNNER_TEMP/controls.txt" "$RUNNER_TEMP/controls-opt.txt"
+          grep -Fx '1048576 prefix bounds, 20 nonempty endpoints, 1 empty endpoint, 10 sharp upper, 4112 mixed cells' "$RUNNER_TEMP/controls.txt"
+      - name: Pinned native catalog dependency build and exact candidate leaf
+        run: |
+          set -euxo pipefail
+          lean --version | grep -F 'version 4.35.0,'
+          kit="$RUNNER_TEMP/Rule30PrizeKit"
+          git clone --quiet https://github.com/WolframInstitute/Rule30PrizeKit.git "$kit"
+          git -C "$kit" checkout --quiet --detach e93d9af5a0137fd6ff9ca3dba40598de3a7c97b4
+          test "$(git -C "$kit" rev-parse HEAD)" = e93d9af5a0137fd6ff9ca3dba40598de3a7c97b4
+          test "$(git -C "$kit" hash-object Check.lean)" = ccb887b28a16d9f0db482c84d3f40ec16cd9dc06
+          test "$(git -C "$kit" hash-object lean/Ruliology.lean)" = dcdc492ffcbbe499307fcaf74dfdbe677b1c3489
+          test "$(git -C "$kit" hash-object lean/README.md)" = df3629d73efd14e5cd60a45e665b2fbe712e3a25
+          cp 'research/kit987/Rule30MixedDensity.lean' "$kit/lean/Ruliology/CellularAutomata/Rule30MixedDensity.lean"
+          cd "$kit/lean"
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          test "$(git hash-object lakefile.toml)" = 4b37d8bff37808b6295e5e18be3993bc7ef28b83
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30MixedOneCell.lean)" = d900f0193e8cd9df203df47888a0eacfab434470
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30ThreeRepeats.lean)" = 9756a0d314ab75b3be9d267ff14554cb9bbea001
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30LeftAntiPeriod.lean)" = c1d97239dd09ddcf6fadffc5ea52cc4d144b1c08
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30Prize.lean)" = 2fbd9264f069f94f09c791516c9d1f7b78274dea
+          test "$(git hash-object Ruliology/CellularAutomata/Rule30MixedDensity.lean)" = 'ca6dc1c9ca808696ddbec48942b79d0d656ec1c2'
+          lake build Ruliology.CellularAutomata.Rule30MixedDensity
+          lake env lean -j1 -DwarningAsError=true Ruliology/CellularAutomata/Rule30MixedDensity.lean
+          git diff --exit-code
+      - name: All twelve public and four donor standard-only audits
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/Rule30PrizeKit/lean"
+          cat > "$RUNNER_TEMP/Kit987Audit.lean" <<'LEAN'
+          module
+          import Ruliology.CellularAutomata.Rule30MixedDensity
+          #print axioms Ruliology.CellularAutomata.Rule30MixedDensity.full_partial
+          #print axioms Ruliology.CellularAutomata.Rule30MixedDensity.half_partial
+          #print axioms Ruliology.CellularAutomata.Rule30MixedDensity.lower_endpoint
+          #print axioms Ruliology.CellularAutomata.Rule30MixedDensity.upper_endpoint
+          #print axioms Ruliology.CellularAutomata.Rule30MixedDensity.prefix_bounds
+          #print axioms Ruliology.CellularAutomata.Rule30MixedDensity.sharp_upper
+          #print axioms Ruliology.CellularAutomata.Rule30MixedDensity.free_prefix
+          #print axioms Ruliology.CellularAutomata.Rule30MixedDensity.free_bounds
+          #print axioms Ruliology.CellularAutomata.Rule30MixedDensity.free_endpoints
+          #print axioms Ruliology.CellularAutomata.Rule30MixedDensity.free_sharp_upper
+          #print axioms Ruliology.CellularAutomata.Rule30MixedDensity.not_half
+          #print axioms Ruliology.CellularAutomata.Rule30MixedDensity.free_not_half
+          #print axioms Ruliology.CellularAutomata.Rule30LeftAntiPeriod.blackCountFor
+          #print axioms Ruliology.CellularAutomata.Rule30LeftAntiPeriod.blackCountFor_succ
+          #print axioms Ruliology.CellularAutomata.Rule30LeftAntiPeriod.HalfDensity
+          #print axioms Ruliology.CellularAutomata.Rule30MixedOneCell.odd_cells_free
+          LEAN
+          lake env lean -DwarningAsError=true "$RUNNER_TEMP/Kit987Audit.lean" | tee "$RUNNER_TEMP/audit.log"
+          python3 - <<'PY'
+          import re, os
+          from pathlib import Path
+          expected=set(["Ruliology.CellularAutomata.Rule30MixedDensity.full_partial","Ruliology.CellularAutomata.Rule30MixedDensity.half_partial","Ruliology.CellularAutomata.Rule30MixedDensity.lower_endpoint","Ruliology.CellularAutomata.Rule30MixedDensity.upper_endpoint","Ruliology.CellularAutomata.Rule30MixedDensity.prefix_bounds","Ruliology.CellularAutomata.Rule30MixedDensity.sharp_upper","Ruliology.CellularAutomata.Rule30MixedDensity.free_prefix","Ruliology.CellularAutomata.Rule30MixedDensity.free_bounds","Ruliology.CellularAutomata.Rule30MixedDensity.free_endpoints","Ruliology.CellularAutomata.Rule30MixedDensity.free_sharp_upper","Ruliology.CellularAutomata.Rule30MixedDensity.not_half","Ruliology.CellularAutomata.Rule30MixedDensity.free_not_half","Ruliology.CellularAutomata.Rule30LeftAntiPeriod.blackCountFor","Ruliology.CellularAutomata.Rule30LeftAntiPeriod.blackCountFor_succ","Ruliology.CellularAutomata.Rule30LeftAntiPeriod.HalfDensity","Ruliology.CellularAutomata.Rule30MixedOneCell.odd_cells_free"])
+          rows=re.findall(r"'([\w.]+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", (Path(os.environ["RUNNER_TEMP"])/"audit.log").read_text())
+          assert len(rows)==16 and {n for n,_ in rows}==expected,rows
+          assert all({a.strip() for a in axs.split(",") if a.strip()}<={"propext","Classical.choice","Quot.sound"} for _,axs in rows),rows
+          print("16 named standard-only audits")
+          PY
+      - name: Independent fresh kernel replay
+        run: |
+          cd "$RUNNER_TEMP/Rule30PrizeKit/lean"
+          lake env leanchecker --fresh -v Ruliology.CellularAutomata.Rule30MixedDensity
+      - name: Pinned official partial-result checker (not a prize submission)
+        run: |
+          set -euxo pipefail
+          cd "$RUNNER_TEMP/Rule30PrizeKit/lean"
+          lake env lean --run ../Check.lean Ruliology.CellularAutomata.Rule30MixedDensity --claim partial \
+            --headline Ruliology.CellularAutomata.Rule30MixedDensity.free_bounds \
+            --headline Ruliology.CellularAutomata.Rule30MixedDensity.free_endpoints \
+            --headline Ruliology.CellularAutomata.Rule30MixedDensity.free_sharp_upper \
+            --headline Ruliology.CellularAutomata.Rule30MixedDensity.free_not_half \
+            --headline Ruliology.CellularAutomata.Rule30MixedDensity.not_half | tee "$RUNNER_TEMP/official.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          j=json.loads((Path(os.environ["RUNNER_TEMP"])/"official.json").read_text())
+          assert j["verdict"]=="pass" and j["claim"]=="partial"
+          assert j["importsStatements"] and j["replay"]["ok"]
+          assert not j["newAxioms"] and not j["verifiedTargets"]
+          assert len(j["headlines"])==5
+          PY
+      - name: Final reviewed leaf unchanged
+        run: |
+          set -euxo pipefail
+          test "$(git hash-object research/kit987/Rule30MixedDensity.lean)" = 'ca6dc1c9ca808696ddbec48942b79d0d656ec1c2'
+          test "$(git hash-object research/kit987/check.py)" = '012b34fcb92b44021a38226b9a2ae4df593a3286'
+          test "$(git -C "$RUNNER_TEMP/Rule30PrizeKit" hash-object lean/Ruliology/CellularAutomata/Rule30MixedDensity.lean)" = 'ca6dc1c9ca808696ddbec48942b79d0d656ec1c2'
+          git -C "$RUNNER_TEMP/Rule30PrizeKit" diff --exit-code
+          git diff --exit-code
