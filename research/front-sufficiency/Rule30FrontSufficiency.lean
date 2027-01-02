@@ -30,16 +30,17 @@ theorem one_ray_forces_leftmost {x x' : Int → Bool} (t d : Nat)
     (hag : ∀ q : Int, -(d : Int) < q → x' q = x q)
     (hcell : evol x' t ((t : Int) - d) = evol x t ((t : Int) - d)) :
     x' (-(d : Int)) = x (-(d : Int)) := by
-  by_contra hn
-  have hf : x' (-(d : Int)) = !x (-(d : Int)) := by
-    cases hx : x (-(d : Int)) <;> cases hx' : x' (-(d : Int)) <;> simp_all
-  have h := evol_flip_leftmost (x := x) (x' := x') t ((t : Int) - d)
-    (fun q hq _ => hag q (by omega))
-    (by
-      rw [show (t : Int) - d - (t : Int) = -(d : Int) by omega]
-      exact hf)
-  rw [hcell] at h
-  exact bool_eq_not_false _ h
+  by_cases hn : x' (-(d : Int)) = x (-(d : Int))
+  · exact hn
+  · have hf : x' (-(d : Int)) = !x (-(d : Int)) := by
+      cases hx : x (-(d : Int)) <;> cases hx' : x' (-(d : Int)) <;> simp_all
+    have h := evol_flip_leftmost (x := x) (x' := x') t ((t : Int) - d)
+      (fun q hq _ => hag q (by omega))
+      (by
+        rw [show (t : Int) - d - (t : Int) = -(d : Int) by omega]
+        exact hf)
+    rw [hcell] at h
+    exact False.elim (bool_eq_not_false _ h)
 
 /-- Given the initial strictly-right half-line, a complete finite prefix of
 the moving front at one arbitrary tick is exactly equivalent to the
@@ -106,7 +107,7 @@ theorem record_cube_not_center_certificate (a m : Nat) :
   have hb := recordIndex_bound (a + i)
   have hp : 2 ^ (a + i + 1) ≤ 2 ^ (a + m) :=
     Nat.pow_le_pow_right (by decide) (by omega)
-  rw [hfront _ _ (hb.trans hp)]
+  rw [hfront _ _ (Nat.le_trans hb hp)]
   exact hc i hi
 
 end Ruliology.CellularAutomata.Rule30FrontSufficiency
